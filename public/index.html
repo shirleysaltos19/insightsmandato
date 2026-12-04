@@ -98,6 +98,28 @@ h2{font-family:var(--display);font-size:17px;margin:0;color:var(--navy);letter-s
 @media print{.thumb img{width:60px;height:60px}.thumb a{display:none}#lb{display:none!important}}
 .barbtn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;border-radius:4px;padding:2px 4px}
 .barbtn:hover,.barbtn.sel{background:var(--chip)} .barbtn:focus-visible{outline:2px solid var(--sky)}
+.exec{display:grid;grid-template-columns:minmax(240px,300px) 1fr 1fr;gap:14px}
+@media (max-width:1000px){.exec{grid-template-columns:1fr}}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.gauge svg{width:100%;max-width:240px}
+.gauge .gv{font-family:var(--display);font-size:34px;font-weight:800;fill:var(--ink)}
+.gauge .gl{font-size:11px;fill:var(--muted);font-family:var(--mono)}
+.chip{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:12.5px;padding:4px 10px;border-radius:14px}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}
+.sema{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.semc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
+.semc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.semc .sn{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.semc .sv{font-family:var(--display);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.semc .sd{font-size:11.5px;font-variant-numeric:tabular-nums}
+.bul{display:grid;grid-template-columns:minmax(90px,150px) 1fr 92px;gap:10px;align-items:center;font-size:12.5px}
+.bul .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btrack{position:relative;height:14px;border-radius:3px;background:var(--chip)}
+.btrack i{position:absolute;left:0;top:0;bottom:0;border-radius:3px 4px 4px 3px}
+.btrack b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.75}
+.bul .p{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.bul .p small{font-weight:500;color:var(--muted);margin-left:4px}
+.par{display:grid;grid-template-columns:minmax(110px,170px) 1fr 118px;gap:10px;align-items:center;font-size:12.5px}
 .bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
 .bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--chip)}
@@ -147,6 +169,11 @@ svg text{fill:var(--muted);font-family:var(--mono);font-size:10px}
 .saving{font-size:12px;color:var(--muted)}
 #tVal td:first-child{min-width:220px} #tVal td:nth-child(4){max-width:120px} #tVal td:nth-child(4) .pill{white-space:normal} #tVal .vin{min-width:140px}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+body.viewer #tKpiDet,body.viewer #tObsDet,body.viewer #tDet{-webkit-user-select:none;user-select:none}
+#login{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.logincard{background:var(--surface);border:1px solid var(--line);border-top:4px solid #002060;border-radius:10px;padding:26px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}
+.logincard small{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.logincard h2{margin:0;font-size:21px}
 footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
 @media print{
   .filters{position:static} .actions,.loader,.status,.search,.tabs{display:none!important}
@@ -165,13 +192,29 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
     <p id="subtitle">Cruce del mandato del mes con la auditoría en percha</p><p id="finalBadge" hidden style="margin-top:6px;color:#71A0FF;font-weight:600"></p></div>
   <div class="actions">
     <button class="btn" id="bTheme" type="button" aria-label="Cambiar entre modo claro y oscuro">☾ Modo oscuro</button>
+    <button class="btn" id="bLogout" type="button" hidden>⎋ Salir</button>
     <button class="btn" id="bPrint" type="button">🖨 Imprimir</button>
     <button class="btn primary" id="bExport" type="button">⬇ Exportar Excel</button>
     <button class="btn" id="bUpdate" type="button" hidden>⬆ Actualizar datos del mes</button>
   </div>
 </div></header>
 
+<div id="login" hidden>
+  <form id="loginForm" class="logincard" autocomplete="off">
+    <h2 id="loginTitle">Ingresa tu clave</h2>
+    <p id="loginHint" class="small" hidden></p>
+    <input id="loginKey" class="vin" type="password" autocomplete="new-password" placeholder="Clave" aria-label="Clave" required>
+    <button type="submit" class="btn2" id="loginBtn">Entrar</button>
+    <span id="loginErr" class="small" role="alert" style="color:var(--bad)"></span>
+    <button type="button" id="loginSkip" class="btn2 ghost" hidden>Ver el informe sin administrar</button>
+  </form>
+</div>
 <main class="wrap">
+  <div class="bar-note info" id="adminBar" hidden style="margin-top:14px">
+    <span><b>Modo administrador</b> · lo que cambies aquí aplica para todos los que abren el link.</span>
+    <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><label class="small" style="display:flex;gap:6px;align-items:center">Meta de activación <input id="optMeta" class="vin" type="number" min="50" max="100" step="1" style="width:72px;min-width:0"> %</label>
+    <label class="toggle" style="flex:0 1 auto;background:transparent;border:0;padding:0"><input type="checkbox" id="optTabs"> Mostrar Validación y Recepción</label></span>
+  </div>
   <nav class="modes" aria-label="Vistas">
     <button type="button" class="mode on" data-mode="informe">Informe</button>
     <button type="button" class="mode" data-mode="valid">Validación de supervisores</button>
@@ -192,6 +235,7 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
   <div id="vInforme">
 
   <div class="filters">
+    <div class="f" id="mesBox" hidden><label for="fMes">Mes</label><select id="fMes"></select><span class="confirm" id="mesDelBox" hidden style="margin-top:4px"><button type="button" class="btn2 ghost" id="bMesDel" style="padding:3px 8px;font-size:11.5px">Eliminar este mes</button></span></div>
     <div class="f"><label for="fFmt">Formato</label><select id="fFmt"></select></div>
     <div class="f"><label for="fCat">Categoría</label><select id="fCat"></select></div>
     <div class="f"><label for="fMarca">Marca</label><select id="fMarca"></select></div>
@@ -199,18 +243,25 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
     <div class="f"><label for="fReg">Regional</label><select id="fReg"></select></div>
     <select id="fMer" hidden aria-hidden="true"></select>
     <input type="checkbox" id="fVig" checked hidden>
-    <input type="checkbox" id="fFinal" checked hidden>
+    <label class="toggle" id="finalBox" hidden style="flex:0 1 auto"><input type="checkbox" id="fFinal" checked> Aplicar validación de supervisores</label>
   </div>
 
   <section class="sec"><div class="sechead"><h2>Resumen</h2><p id="kpiNote"></p></div><div class="kpis" id="kpis"></div>
     <div class="panel" id="kpiDetSec" hidden style="margin-top:10px"><div class="sechead" style="margin-bottom:8px"><h3 id="kpiDetTitle" style="margin:0"></h3><button type="button" class="tab" id="kpiDetClose">Cerrar</button></div>
     <div class="tw" style="max-height:440px"><table id="tKpiDet"></table></div></div></section>
 
+  <section class="sec"><div class="sechead"><h2>Resumen ejecutivo</h2><p id="metaNote"></p></div>
+    <div class="exec">
+      <div class="panel gauge"><h3 style="align-self:flex-start">Activación vs meta</h3><div id="cGauge"></div></div>
+      <div class="panel"><h3>Semáforo por formato</h3><div class="sema" id="cSema"></div><div class="legend" id="semLeg"></div></div>
+      <div class="panel"><h3>¿Por qué no se activó? <span class="small" style="font-weight:400">· promociones no activas por motivo</span></h3><div class="bars" id="cPar"></div><p class="small" id="parNote" style="margin:10px 0 0"></p></div>
+    </div></section>
+
   <section class="sec"><div class="grid2">
-    <div class="panel"><h3>Activación por formato</h3><div class="bars" id="cFmt"></div><div class="legend"><span style="--c:var(--ok)">Activa según mandato</span><span style="--c:var(--warn)">Activa con observación</span><span style="--c:var(--bad)">No activa</span></div></div>
-    <div class="panel"><h3>Activación por campaña</h3><div class="bars" id="cCamp"></div></div>
-    <div class="panel"><h3>Activación por categoría</h3><div class="bars" id="cCat"></div></div>
-    <div class="panel"><h3>Observaciones por tipo</h3><div id="cObs"></div><p class="small" style="margin:10px 0 0">Haz clic en un tipo para ver formato, producto y fechas de cada caso.</p></div>
+    <div class="panel"><h3>Ranking por formato</h3><div class="bars" id="cFmt"></div><div class="legend metaLeg"></div></div>
+    <div class="panel"><h3>Ranking por campaña</h3><div class="bars" id="cCamp"></div></div>
+    <div class="panel"><h3>Ranking por categoría</h3><div class="bars" id="cCat"></div></div>
+    <div class="panel" style="grid-column:1/-1"><h3>Observaciones por tipo</h3><div id="cObs"></div><p class="small" style="margin:10px 0 0">Haz clic en un tipo para ver formato, producto y fechas de cada caso.</p></div>
   </div></section>
 
   <section class="sec" id="obsDetSec" hidden><div class="panel"><div class="sechead" style="margin-bottom:8px"><h3 id="obsDetTitle" style="margin:0"></h3><button type="button" class="tab" id="obsDetClose">Cerrar</button></div>
@@ -443,6 +494,46 @@ const FOTO_JUST='Política interna de la cadena';
 const tone=v=>v==null?'':v>=.9?'ok':v>=.75?'warn':'bad';
 
 /* ---------- render ---------- */
+function META(){const d=VALS['AJUSTES'];const m=d&&d.envio&&+d.envio.meta;return m>=50&&m<=100?m/100:.95}
+const mtone=v=>v==null?'':v>=META()?'ok':v>=META()-.05?'warn':'bad';
+const mcol=t=>t==='ok'?'var(--ok)':t==='warn'?'var(--warn)':'var(--bad)';
+const mico=t=>t==='ok'?'✓':t==='warn'?'!':'✕';
+const pp=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+' pp';
+function bullets(el,rows,label){
+  rows.sort((a,b)=>(b.pa??0)-(a.pa??0)||b.n-a.n);const m=META();
+  $(el).innerHTML=rows.length?rows.map(a=>{const t=mtone(a.pa);return `<div class="bul" title="${esc(a.k)}: ${a.ok} según mandato · ${a.obs} con observación · ${a.no} no activas · meta ${Math.round(m*100)}%"><span class="n">${esc(label?label(a):a.k)}</span><div class="btrack"><i style="width:${(a.pa||0)*100}%;background:${mcol(t)}"></i><b style="left:calc(${m*100}% - 1px)"></b></div><span class="p" style="color:${mcol(t)}">${mico(t)} ${fp(a.pa)}<small>${fn(a.n)}</small></span></div>`}).join(''):'<p class="small">Sin promociones con este filtro.</p>';
+}
+function metaLegend(){const m=Math.round(META()*100);return `<span style="--c:var(--ok)">✓ Cumple meta (≥${m}%)</span><span style="--c:var(--warn)">! A menos de 5 pp</span><span style="--c:var(--bad)">✕ Bajo meta</span><span style="--c:var(--ink)">│ Meta ${m}%</span>`}
+function execCharts(R,aF){
+  const t=agg(R,()=>'t')[0];const m=META();
+  if(!t){['#cGauge','#cSema','#cPar'].forEach(x=>$(x).innerHTML='<p class="small">Sin datos con este filtro.</p>');return}
+  const v=t.pa,tn=mtone(v);
+  // medidor semicircular
+  const cx=120,cy=118,r=92,ang=x=>Math.PI*(1-x),pt=x=>[cx+r*Math.cos(ang(x)),cy-r*Math.sin(ang(x))];
+  const arc=(a,b)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`};
+  const lo=.5,sc=x=>Math.max(0,Math.min(1,(x-lo)/(1-lo)));const [mx,my]=pt(sc(m));
+  $('#cGauge').innerHTML=`<svg viewBox="-10 -6 260 160" role="img" aria-label="Activación ${fp(v)} contra meta ${Math.round(m*100)}%">
+    <path d="${arc(0,1)}" stroke="var(--chip)" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="${arc(0,Math.max(.001,sc(v)))}" stroke="${mcol(tn)}" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <line x1="${cx+(r-14)*Math.cos(ang(sc(m)))}" y1="${cy-(r-14)*Math.sin(ang(sc(m)))}" x2="${cx+(r+14)*Math.cos(ang(sc(m)))}" y2="${cy-(r+14)*Math.sin(ang(sc(m)))}" stroke="var(--ink)" stroke-width="2.5"/>
+    
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" class="gv">${fp(v)}</text>
+    <text x="${cx}" y="${cy+16}" text-anchor="middle" class="gl">${fn(t.ok+t.obs)} de ${fn(t.n)} promociones</text><text x="${cx}" y="${cy-48}" text-anchor="middle" class="gl">│ meta ${Math.round(m*100)}%</text>
+    <text x="${cx-r}" y="${cy+20}" text-anchor="middle" class="gl">50%</text><text x="${cx+r}" y="${cy+20}" text-anchor="middle" class="gl">100%</text></svg>
+    <span class="chip ${tn}">${mico(tn)} ${tn==='ok'?'Cumple la meta':'Bajo la meta'} · ${pp(v-m)}</span>
+    <span class="small">${v>=m?`Margen sobre la meta: ${fn(Math.floor((t.ok+t.obs)-m*t.n))} promociones`:`Faltan ${fn(Math.ceil(m*t.n-(t.ok+t.obs)))} promociones activas para llegar a la meta`}</span>`;
+  // semáforo
+  const F=[...aF].sort((a,b)=>(b.pa??0)-(a.pa??0));
+  $('#cSema').innerHTML=F.map(a=>{const q=mtone(a.pa);return `<div class="semc" style="--c:${mcol(q)}" title="${esc(a.k)}: ${a.ok+a.obs} de ${a.n} activas"><div class="sn">${esc(a.k)}</div><div class="sv">${fp(a.pa)}</div><div class="sd" style="color:${mcol(q)}">${mico(q)} ${pp(a.pa-m)}</div><div class="small">${fn(a.n)} promociones</div></div>`}).join('');
+  $('#semLeg').innerHTML=metaLegend();
+  // pareto de motivos
+  const no=R.filter(r=>r.res==='NO');const mot=new Map();
+  no.forEach(r=>{const k=r.obsCat==='No codifica'?'No codifica':/agotado/i.test(r.obsCat||'')?'Agotado / no presente':r.obsCat&&r.obsCat!=='Sin detalle'?r.obsCat:'Sin motivo indicado';mot.set(k,(mot.get(k)||0)+1)});
+  const P=[...mot].sort((a,b)=>b[1]-a[1]);const mxP=Math.max(1,...P.map(x=>x[1]));let cum=0;
+  $('#cPar').innerHTML=P.length?P.map(([k,n])=>{cum+=n;return `<div class="par" title="${esc(k)}: ${n} de ${no.length} no activas"><span class="n">${esc(k)}</span><div class="btrack"><i style="width:${n/mxP*100}%;background:${k==='Sin motivo indicado'?'var(--muted)':'var(--bad)'}"></i></div><span class="p" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap"><b>${n}</b> <span class="small">${Math.round(cum/no.length*100)}% acum.</span></span></div>`}).join(''):'<p class="small">Todas las promociones auditadas estaban activas. 🎉</p>';
+  const top=P[0];$('#parNote').textContent=top?`${top[0]} explica ${Math.round(top[1]/no.length*100)}% de las ${no.length} promociones no activas.`:'';
+  $('#metaNote').textContent=`Meta de activación: ${Math.round(m*100)}%. Verde cumple, ámbar está a menos de 5 puntos, rojo está por debajo.`;
+}
 function bars(el,rows,label){
   rows.sort((a,b)=>(b.pa??0)-(a.pa??0));
   $(el).innerHTML=rows.length?rows.map(a=>`<div class="bar"><span class="n" title="${esc(a.k)}">${esc(label?label(a):a.k)}</span><div class="track" title="${a.ok} activas · ${a.obs} con obs. · ${a.no} no activas"><i class="i-ok" style="width:${a.ok/a.n*100}%"></i><i class="i-obs" style="width:${a.obs/a.n*100}%"></i><i class="i-no" style="width:${a.no/a.n*100}%"></i></div><span class="p">${fp(a.pa)}</span></div>`).join(''):'<p class="small">Sin evaluaciones con este filtro.</p>';
@@ -518,13 +609,14 @@ function render(){
   kpiDrill(E,R);
   $('#kpiNote').textContent='Cada promoción del mandato del mes (SKU + formato + fechas + descuento) se cuenta una vez, con su auditoría en percha dentro de la vigencia.';
   const aF=agg(R,'fmt'),aC=agg(R,'cat');
-  bars('#cFmt',aF,a=>`${a.k} (${a.n})`);bars('#cCat',aC,a=>`${a.k}`);bars('#cCamp',agg(R,'camp'),a=>`${a.k} (${a.n})`);
+  bullets('#cFmt',aF,a=>a.k);bullets('#cCat',aC,a=>a.k);bullets('#cCamp',agg(R,'camp'),a=>a.k);execCharts(R,aF);document.querySelectorAll('.metaLeg').forEach(x=>x.innerHTML=metaLegend());
   obsPanels(E);
   trend(R);heat(R);
   insights(f,E,R,aF,aC,t);obsRegTable(C);
-  $('#tabs').innerHTML=TABS.map(([id,n])=>`<button type="button" class="tab${VIEW.tab===id?' on':''}" data-t="${id}">${n}</button>`).join('');
+  const TB=CAP.owner?TABS:TABS.filter(t=>t[0]!=='eval');if(!CAP.owner&&VIEW.tab==='eval')VIEW.tab='act';
+  $('#tabs').innerHTML=TB.map(([id,n])=>`<button type="button" class="tab${VIEW.tab===id?' on':''}" data-t="${id}">${n}</button>`).join('');
   renderTab(f,E,EA,C);
-  const m=DATA.meta;$('#subtitle').textContent=`${m.sheet||'Mandato'} · ${m.ans} · actualizado ${m.loaded}`;
+  const m=DATA.meta;$('#subtitle').textContent=`Mandato ${mesLabel(mesKey())} · actualizado ${m.publishedAt?fdt(m.publishedAt):m.loaded}`;
   $('#foot').textContent=`Mandato: ${m.base} (${fn(DATA.base.length)} filas) · Campo: ${m.ans} (${fn(DATA.evals.length)} respuestas de actividad)`+(DATA.sinMatch.length?` · ${DATA.sinMatch.reduce((s,x)=>s+x.n,0)} respuestas sin registro equivalente en el mandato`:'');
 }
 function obsPanels(E){
@@ -654,7 +746,7 @@ async function exportXlsx(){
   const resT=r=>r==='OK'?'ACTIVA SEGÚN MANDATO':r==='OBS'?'ACTIVA CON OBSERVACIÓN':r==='NO'?'NO ACTIVA':'';
   const ws1=add('BASE CON STATUS',[{k:'fmt',t:'FORMATO'},{k:'cadena',t:'CADENA'},{k:'camp',t:'CAMPAÑA'},{k:'mec',t:'MECANICA'},{k:'cat',t:'CATEGORIA'},{k:'marca',t:'MARCA'},{k:'sku',t:'SKU',w:42},{k:'dcto',t:'% DCTO',pct:1},{k:'ini',t:'FECHA IMPLEMENTACION',date:1},{k:'fin',t:'FECHA TERMINACION',date:1},{k:'sup',t:'SUPERVISOR',w:20},{k:'valor',t:'VALOR',w:60},{k:'nEval',t:'RESPUESTAS'},{k:'resT',t:'RESPUESTA TOMADA',w:24},{k:'st',t:'STATUS',w:34},{k:'d',t:'FECHA RESPUESTA',date:1},{k:'pdv',t:'PDV RESPUESTA',w:28},{k:'obsTipos',t:'TIPO OBSERVACION',w:26},{k:'obsAll',t:'OBSERVACIONES / MERCADERISTA',w:60},{k:'foto',t:'FOTO',w:30},{k:'fj',t:'JUSTIFICACION FOTO',w:30}],C.map(r=>({...r,valAt:r.val&&r.val.at?fdt(r.val.at):'',stCampo:r.res?r.stCampo:'',valTxt:r.res?r.valTxt:'',fj:r.res&&r.res!=='NO'&&!r.foto?FOTO_JUST:'',st:r.res?r.st:'',resT:resT(r.res)})));
   [15].forEach(ci=>ws1.getColumn(ci).eachCell((c,i)=>{if(i===1)return;const v=String(c.value);const col=/NO ACTIVA|NO CODIFICA/.test(v)?'FFFBE5E3':/OBSERV/.test(v)?'FFFDF1DA':/ACTIVO/.test(v)?'FFE3F4EC':null;if(col)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:col}}}));
-  add('EVALUACIONES',[{k:'d',t:'FECHA',date:1},{k:'fmt',t:'FORMATO'},{k:'pdv',t:'PDV',w:30},{k:'ciudad',t:'CIUDAD'},{k:'reg',t:'REGIONAL'},{k:'cat',t:'CATEGORIA'},{k:'marca',t:'MARCA'},{k:'camp',t:'CAMPAÑA'},{k:'valor',t:'ACTIVIDAD',w:60},{k:'resT',t:'RESPUESTA',w:22},{k:'obs',t:'OBSERVACION',w:40},{k:'obsCat',t:'TIPO OBSERVACION',w:26},{k:'foto',t:'FOTO',w:30},{k:'fj',t:'JUSTIFICACION FOTO',w:30}],
+  if(CAP.owner)add('EVALUACIONES',[{k:'d',t:'FECHA',date:1},{k:'fmt',t:'FORMATO'},{k:'pdv',t:'PDV',w:30},{k:'ciudad',t:'CIUDAD'},{k:'reg',t:'REGIONAL'},{k:'cat',t:'CATEGORIA'},{k:'marca',t:'MARCA'},{k:'camp',t:'CAMPAÑA'},{k:'valor',t:'ACTIVIDAD',w:60},{k:'resT',t:'RESPUESTA',w:22},{k:'obs',t:'OBSERVACION',w:40},{k:'obsCat',t:'TIPO OBSERVACION',w:26},{k:'foto',t:'FOTO',w:30},{k:'fj',t:'JUSTIFICACION FOTO',w:30}],
     E.map(e=>({...e,fj:e.foto?'':FOTO_JUST,resT:e.res==='OK'?'ACTIVA SEGÚN MANDATO':e.res==='OBS'?'ACTIVA CON OBSERVACIÓN':'NO ACTIVA',momT:{VIGENTE:'EN VIGENCIA',ANTES:'ANTES DEL INICIO',DESPUES:'DESPUÉS DEL FIN','SIN MANDATO':'SIN MANDATO'}[e.mom]})));
   const sum=(key,label,src=R)=>agg(src,key).sort((a,b)=>b.n-a.n).map(a=>({k:a.k,n:a.n,ok:a.ok,obs:a.obs,no:a.no,pa:a.pa,pf:a.pf,pdv:a.pdv.size}));
   const sc=lab=>[{k:'k',t:lab,w:30},{k:'n',t:'REGISTROS / RESPUESTAS'},{k:'ok',t:'ACTIVA SEGÚN MANDATO'},{k:'obs',t:'ACTIVA CON OBSERVACIÓN'},{k:'no',t:'NO ACTIVA'},{k:'pa',t:'% ACTIVACION',pct:1},{k:'pdv',t:'PDV'}];
@@ -697,8 +789,9 @@ async function loadAns(file){
   LOADED.add('ans');RAW.ans=ansFromRows(rows[0],rows.slice(1));RAW.meta.ans=file.name;$('#nAns').textContent=file.name+' · '+fn(RAW.ans.length)+' filas';
 }
 async function rebuild(save){
-  if(!RAW.base||!RAW.ans){status('Falta cargar '+(!RAW.base?'el archivo de mandato':'el Answer')+'.');return}
+  if(!RAW.base||!RAW.ans||(RAW.v3&&LOADED.size<2)){status('Sube los dos archivos: '+(LOADED.has('base')?'falta el ingreso de merch.':'falta la base cruda.'));$('#bSaveNow').hidden=true;return}
   RAW.meta.loaded=new Date().toLocaleDateString('es-EC');
+  RAW.v3=false;delete RAW.evals;delete RAW.fuera;
   const art=!!(CAP.art&&CAP.owner);
   useRaw(RAW,!art);
   if(!save)return;
@@ -714,19 +807,20 @@ function bindDrop(lbl,inp,fn2){
   lbl.addEventListener('drop',async e=>{const f=e.dataTransfer.files[0];if(!f)return;try{await fn2(f);await rebuild(true)}catch(er){status('Error: '+er.message)}});
 }
 function rawFromPayload(P){
+  if(P.v===3)return {v3:true,base:P.base,ans:null,evals:P.evals,fuera:P.fuera||[],meta:{...P.meta}};
   if(P.v===2)return {base:P.base,ans:P.ans,meta:{...P.meta}};
   return {base:baseFromRows(P.bcols,P.B),ans:ansFromRows(P.acols,P.A),meta:{...P.meta}};
 }
 let PUBLISHED=null,DRAFT=false;
 async function loadPublished(){
-  if(NET.on){try{const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw 0;PUBLISHED=JSON.parse(await gunzip(await r.arrayBuffer()))}catch(e){PUBLISHED=null}return PUBLISHED}
+  if(NET.on){try{const r=await apiFetch('/api/data'+(CURMES?'?mes='+encodeURIComponent(CURMES):''),{cache:'no-store'});if(!r.ok)throw 0;PUBLISHED=JSON.parse(await gunzip(await r.arrayBuffer()))}catch(e){PUBLISHED=null}return PUBLISHED}
   try{const r=await fetch('data/mes.json',{cache:'no-store'});if(!r.ok)throw 0;PUBLISHED=await r.json()}catch(e){PUBLISHED=null}
   return PUBLISHED;
 }
 function useRaw(raw,isDraft){
   RAW=raw;DRAFT=!!isDraft;
   $('#nBase').textContent=(RAW.meta.base||'')+(RAW.meta.sheet?' · '+RAW.meta.sheet:'');$('#nAns').textContent=RAW.meta.ans||'';
-  DATA=build(RAW.base,RAW.ans,{...RAW.meta});setupFilters();setupValid();subscribeVals();renderAll();
+  DATA=raw.v3?{base:raw.base,evals:raw.evals,fuera:raw.fuera,sinMatch:[],meta:{...raw.meta}}:build(RAW.base,RAW.ans,{...RAW.meta});setupFilters();setupValid();subscribeVals();renderAll();
 }
 function mesKey(){const m=DATA?DATA.meta:{};const mes=norm(m.sheet||'').replace(/^BASE DE DATOS\s*-?\s*/,'')||'MES';const y=(String(m.base||'')+' '+String(m.ans||'')).match(/20\d\d/);return slug(mes+(y?'-'+y[0]:''))}
 const fdt=iso=>{if(!iso)return '';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})};
@@ -736,21 +830,60 @@ const CAP={db:null,user:null,art:null,dl:null,uid:null,owner:false,write:null};
 let DB_OK=false;
 /* ---------- backend Netlify (Functions + Blobs) ---------- */
 const NET={on:false};
-async function detectNet(){try{const r=await fetch('/api/ping',{cache:'no-store'});NET.on=r.ok&&(await r.json()).ok===true}catch(e){NET.on=false}}
+async function detectNet(){try{const r=await fetch('/api/ping',{cache:'no-store'});const j=await r.json();NET.on=r.ok&&j.ok===true;NET.viewLock=!!j.viewLock}catch(e){NET.on=false}}
+/* ---------- sesión: la clave la valida el servidor ---------- */
+let SESSION={key:'',role:''};
+function apiFetch(url,opts={}){const h={...(opts.headers||{})};if(SESSION.key)h['x-access-key']=SESSION.key;return fetch(url,{...opts,headers:h})}
+async function tryKey(key){try{const r=await fetch('/api/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});const j=await r.json();return j.role||null}catch(e){return null}}
+function saveSession(){try{localStorage.setItem('mandato_sess',JSON.stringify(SESSION));localStorage.removeItem('mandato_admkey')}catch(e){}}
+async function ensureSession(){
+  let st={};try{st=JSON.parse(localStorage.getItem('mandato_sess')||'{}')}catch(e){}
+  if(st.key){const role=await tryKey(st.key);if(role)SESSION={key:st.key,role}}
+  const wantAdmin=/admin/i.test(location.hash);
+  const need=(NET.viewLock&&!SESSION.role)||(wantAdmin&&SESSION.role!=='admin');
+  if(!need){$('#bLogout').hidden=!SESSION.key;return}
+  await new Promise(res=>{
+    const ov=$('#login');ov.hidden=false;
+    $('#loginSkip').hidden=true;$('#loginKey').focus();
+    $('#loginForm').onsubmit=async e=>{e.preventDefault();const k=$('#loginKey').value.trim();if(!k)return;$('#loginBtn').disabled=true;$('#loginErr').textContent='Verificando…';
+      const role=await tryKey(k);$('#loginBtn').disabled=false;
+      if(!role||(wantAdmin&&role!=='admin')){$('#loginErr').textContent='Clave incorrecta.';$('#loginKey').select();return}
+      SESSION={key:k,role};saveSession();ov.hidden=true;$('#bLogout').hidden=false;res()};
+    $('#loginSkip').onclick=()=>{history.replaceState(null,'',location.pathname);ov.hidden=true;res()};
+  });
+}
 async function gzip(str){return await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()}
 async function gunzip(buf){return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-function admKey(){let k='';try{k=localStorage.getItem('mandato_admkey')||''}catch(e){}return ($('#admKey').value||k).trim()}
+function admKey(){return SESSION.role==='admin'?SESSION.key:''}
+let MESLIST={},CURMES='',LEGACY=false;
+const MES_N=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const mesOrd=k=>{const p=k.split('-');const y=+p[p.length-1]||0;const m=MES_N.indexOf(p[0]==='SETIEMBRE'?'SEPTIEMBRE':p[0]);return y*100+(m<0?0:m+1)};
+const mesLabel=k=>{const p=String(k||'').split('-');return p.map((w,i)=>i===0?w.charAt(0)+w.slice(1).toLowerCase():w).join(' ')};
+async function netLoadMeses(){try{const r=await apiFetch('/api/meses',{cache:'no-store'});const j=await r.json();MESLIST=j.meses||{};LEGACY=!!j.legacy}catch(e){MESLIST={}}}
+function mesKeys(){return Object.keys(MESLIST).sort((a,b)=>mesOrd(b)-mesOrd(a))}
+function fillMes(){
+  const ks=mesKeys();$('#mesBox').hidden=!NET.on||!ks.length;
+  $('#fMes').innerHTML=ks.map(k=>`<option value="${esc(k)}"${k===CURMES?' selected':''}>${esc(mesLabel(k))}</option>`).join('');
+  $('#mesDelBox').hidden=!(CAP.owner&&ks.length);
+}
+async function openMes(k){
+  CURMES=k;try{localStorage.setItem('mandato_mes',k)}catch(e){}
+  fillMes();status('Cargando '+mesLabel(k)+'…');
+  const P=await loadPublished();if(P){STICKY.clear();useRaw(rawFromPayload(P),false);status('')}else status('No se pudo cargar '+mesLabel(k)+'.');
+}
 const netArt={publish:async files=>{
   const key=admKey();if(!key){$('#admKey').focus();throw {code:'sin_clave'}}
   const body=await gzip(files['data/mes.json']);
-  const r=await fetch('/api/data',{method:'PUT',headers:{'x-admin-key':key,'content-type':'application/octet-stream'},body});
+  const mk=mesKey();
+  const r=await apiFetch('/api/data?mes='+encodeURIComponent(mk),{method:'PUT',headers:{'x-mes-label':mesLabel(mk),'content-type':'application/octet-stream'},body});
   if(r.status===401)throw {code:'clave'};if(!r.ok){const j=await r.json().catch(()=>({}));throw {code:j.error||('http_'+r.status)}}
+  const j=await r.json().catch(()=>({}));if(j.meses)MESLIST=j.meses;LEGACY=false;CURMES=mk;try{localStorage.setItem('mandato_mes',mk)}catch(e){}fillMes();
   try{localStorage.setItem('mandato_admkey',key)}catch(e){}
 }};
 let POLL=null;
 async function netPull(){
   if(!SUBKEY)return;
-  try{const r=await fetch('/api/vals?mes='+encodeURIComponent(SUBKEY),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+  try{const r=await apiFetch('/api/vals?mes='+encodeURIComponent(SUBKEY),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
     const o=j.docs||{};for(const sl in PEND){o[sl]={...(o[sl]||{sup:PEND[sl].sup,items:{}})};o[sl].items={...(o[sl].items||{})};for(const h in PEND[sl].items)o[sl].items[h]={...(o[sl].items[h]||{}),...PEND[sl].items[h]}}
     VALS=o;VALS_READY=true;clearTimeout(LOADTIMER);vmsg('');onValsChanged()}
   catch(e){vmsg('No se pudieron leer las validaciones. Revisa tu conexión; se reintenta solo.')}
@@ -758,8 +891,8 @@ async function netPull(){
 async function initCaps(){
   if(NET.on){
     CAP.art=netArt;CAP.uid=(()=>{let u='';try{u=localStorage.getItem('mandato_uid')||'';if(!u){u='n_'+Math.random().toString(36).slice(2,12);localStorage.setItem('mandato_uid',u)}}catch(e){}return u})();
-    CAP.owner=/admin/i.test(location.hash);CAP.write=true;DB_OK=true;
-    $('#bUpdate').hidden=!CAP.owner;$('#admKey').hidden=!CAP.owner;
+    CAP.owner=SESSION.role==='admin';CAP.write=SESSION.role!=='client';DB_OK=true;
+    $('#bUpdate').hidden=!CAP.owner;$('#admKey').hidden=true;
     try{$('#admKey').value=localStorage.getItem('mandato_admkey')||''}catch(e){}
     subscribeVals();renderAll();return}
   if(!window.claude||!window.claude.use){CAP.owner=true;$('#bUpdate').hidden=false;renderAll();return}
@@ -799,7 +932,7 @@ function queueItem(sup,h,patch,delay){
 async function flush(sl){
   if(BUSY[sl]||!PEND[sl])return;
   if(NET.on){const job=PEND[sl];delete PEND[sl];BUSY[sl]=true;let failed=false;
-    try{const r=await fetch('/api/vals?mes='+encodeURIComponent(SUBKEY)+'&sup='+encodeURIComponent(sl),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(job)});
+    try{const r=await apiFetch('/api/vals?mes='+encodeURIComponent(SUBKEY)+'&sup='+encodeURIComponent(sl),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(job)});
       if(!r.ok)throw {code:'http_'+r.status};const j=await r.json();VALS[sl]=j.doc;saveMsg('Guardado ✓');onValsChanged()}
     catch(e){PEND[sl]=PEND[sl]?{...job,...PEND[sl],items:{...job.items,...PEND[sl].items}}:job;failed=true;saveMsg('Sin conexión, se reintenta…');setTimeout(()=>flush(sl),3000)}
     finally{BUSY[sl]=false;if(PEND[sl]&&!failed)flush(sl)}
@@ -925,10 +1058,15 @@ function renderRecep(){
 /* ---------- vistas ---------- */
 let MODE='informe';
 function closedInfo(){const d=VALS['CIERRE-MES'];return d&&d.envio&&d.envio.estado==='cerrado'?d.envio:null}
+function lockViewer(){const own=!!CAP.owner;$('#bExport').hidden=!(own||SESSION.role==='client');document.body.classList.toggle('viewer',!own);$('#finalBox').hidden=!own;if(!own)$('#fFinal').checked=true}
+function tabsHidden(){const d=VALS['AJUSTES'];return !!(d&&d.envio&&d.envio.tabs==='ocultas')}
 function renderChrome(){
+  lockViewer();
+  $('#adminBar').hidden=!(CAP.owner&&NET.on&&DATA);$('#optTabs').checked=!tabsHidden();if(document.activeElement!==$('#optMeta'))$('#optMeta').value=Math.round(META()*100);
+  if((tabsHidden()||SESSION.role==='client')&&MODE!=='informe')MODE='informe';
   const cl=closedInfo();
   if(cl&&!CAP.owner&&MODE!=='informe')MODE='informe';
-  document.querySelector('.modes').hidden=!!(cl&&!CAP.owner);
+  document.querySelector('.modes').hidden=tabsHidden()||!!(cl&&!CAP.owner)||SESSION.role==='client';
   $('#adminClosed').hidden=!(cl&&CAP.owner);if(cl&&CAP.owner)$('#adminClosedTxt').textContent=`Validación cerrada el ${fdt(cl.at)}: los supervisores solo ven el informe final. Si necesitas que vuelvan a validar, reactívala.`;
   $('#finalBadge').hidden=!cl;if(cl)$('#finalBadge').textContent=`Informe final · validado por supervisores el ${fdt(cl.at)}`;
   document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));
@@ -963,6 +1101,7 @@ function paintThemeBtn(){const d=curTheme()==='dark';$('#bTheme').textContent=d?
 try{const t=localStorage.getItem('mandato_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 paintThemeBtn();
 $('#bTheme').addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('mandato_theme',n)}catch(e){}paintThemeBtn()});
+$('#bLogout').addEventListener('click',()=>{try{localStorage.removeItem('mandato_sess')}catch(e){}location.replace(location.pathname)});
 $('#bPrint').addEventListener('click',()=>window.print());
 $('#bExport').addEventListener('click',()=>exportXlsx().catch(e=>status('Error al exportar: '+e.message)));
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
@@ -991,6 +1130,9 @@ $('#vActions').addEventListener('click',e=>{
 });
 function doSend(sup){const sl=slug(sup);if(PEND[sl]){clearTimeout(TIMERS[sl])}queueEnvio(sup,{estado:'enviado',at:new Date().toISOString(),por:CAP.uid||''});saveMsg('Validación enviada ✓')}
 function reopenVal(msg){queueEnvio('CIERRE MES',{estado:'abierto',at:new Date().toISOString(),por:CAP.uid||''});status(msg||'Validaciones reactivadas: los supervisores ya pueden volver a validar.')}
+function ajustes(patch){const cur=(VALS['AJUSTES']||{}).envio||{};queueEnvio('AJUSTES',{...cur,...patch,at:new Date().toISOString(),por:CAP.uid||''})}
+$('#optMeta').addEventListener('change',()=>{const v=Math.round(+$('#optMeta').value);if(!(v>=50&&v<=100)){status('La meta debe estar entre 50 y 100.');return}ajustes({meta:v});renderAll();status('Meta de activación: '+v+'%.')});
+$('#optTabs').addEventListener('change',()=>{const v=$('#optTabs').checked;ajustes({tabs:v?'visibles':'ocultas'});if(!v)MODE='informe';renderAll();status(v?'Validación y Recepción visibles para todos.':'Validación y Recepción ocultas: todos ven solo el Informe.')});
 $('#bReopenTop').addEventListener('click',()=>reopenVal());
 $('#vRecep').addEventListener('click',e=>{
   const box=$('#closeBox');
@@ -1003,7 +1145,9 @@ $('#vRecep').addEventListener('click',e=>{
 async function publishMes(){
   if(!CAP.art)return;status('Guardando los datos en el enlace…');$('#bSaveNow').disabled=true;
   const meta={...RAW.meta,publishedAt:new Date().toISOString()};
-  try{await CAP.art.publish({'data/mes.json':JSON.stringify({v:2,meta,base:RAW.base.map(({i,...x})=>x),ans:RAW.ans})});
+  const payload=NET.on?{v:3,meta,base:DATA.base.map(b=>({...b})),fuera:DATA.fuera.map(r=>({ejec:r.ejec,pdv:r.pdv,reg:r.reg,sec:r.sec,detalle:r.detalle,form:r.form,fmtPdv:r.fmtPdv})),
+      evals:DATA.evals.map(({mer,jefe,...e})=>e)}:{v:2,meta,base:RAW.base.map(({i,...x})=>x),ans:RAW.ans};
+  try{await CAP.art.publish({'data/mes.json':JSON.stringify(payload)});
     RAW.meta=meta;DRAFT=false;LOADED.clear();SHOWLOAD=false;$('#bSaveNow').hidden=true;
     status(`Guardado en el enlace (${fdt(meta.publishedAt)}). Quien abra el link ya ve ${meta.sheet||'los datos nuevos'}.`);
     if(closedInfo())reopenVal(`Guardado en el enlace (${fdt(meta.publishedAt)}) y validaciones reactivadas para los supervisores.`);
@@ -1013,13 +1157,29 @@ async function publishMes(){
 }
 $('#bSaveNow').addEventListener('click',()=>publishMes());
 $('#bUpdate').addEventListener('click',()=>{SHOWLOAD=!SHOWLOAD;if(MODE!=='informe')MODE='informe';renderAll();if(SHOWLOAD)$('#loaderWrap').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#fMes').addEventListener('change',()=>openMes($('#fMes').value));
+$('#mesDelBox').addEventListener('click',async e=>{
+  const box=$('#mesDelBox');
+  if(e.target.closest('#bMesDel')){box.innerHTML=`<span class="small">¿Eliminar ${esc(mesLabel(CURMES))}?</span><button type="button" class="btn2" id="bMesDelOk" style="padding:3px 8px;font-size:11.5px;background:var(--bad);border-color:var(--bad)">Eliminar</button><button type="button" class="btn2 ghost" id="bMesDelNo" style="padding:3px 8px;font-size:11.5px">No</button>`;return}
+  const reset=()=>{box.innerHTML='<button type="button" class="btn2 ghost" id="bMesDel" style="padding:3px 8px;font-size:11.5px">Eliminar este mes</button>'};
+  if(e.target.closest('#bMesDelNo')){reset();return}
+  if(e.target.closest('#bMesDelOk')){const key=admKey();if(!key){reset();SHOWLOAD=true;renderAll();status('Escribe la clave de administración para eliminar el mes.');$('#admKey').focus();return}
+    const r=await apiFetch('/api/data?mes='+encodeURIComponent(CURMES),{method:'DELETE'});reset();
+    if(!r.ok){status(r.status===401?'La clave de administración no es correcta.':'No se pudo eliminar el mes.');return}
+    const j=await r.json();const gone=mesLabel(CURMES);MESLIST=j.meses||{};const ks=mesKeys();
+    if(ks.length)await openMes(ks[0]);else{CURMES='';DATA=null;fillMes();SHOWLOAD=true;renderAll()}
+    status(gone+' eliminado.')}
+});
 $('#bCloseLoad').addEventListener('click',async()=>{SHOWLOAD=false;if(LOADED.size&&CAP.art&&CAP.owner){LOADED.clear();$('#bSaveNow').hidden=true;const P=await loadPublished();if(P)useRaw(rawFromPayload(P),false);status('No se guardó nada; sigues viendo los datos del enlace.')}renderAll()});
 (async()=>{
   try{MODE=localStorage.getItem('mandato_mode')||'informe'}catch(e){}
   if(!['informe','valid','recep'].includes(MODE))MODE='informe';
   await detectNet();
+  if(NET.on)await ensureSession();
   initCaps();
-  if(NET.on){DB.del('raw');const P=await loadPublished();if(P)useRaw(rawFromPayload(P),false);else{SHOWLOAD=true;renderAll()}return}
+  if(NET.on){DB.del('raw');await netLoadMeses();const ks=mesKeys();let pref='';try{pref=localStorage.getItem('mandato_mes')||''}catch(e){}
+    CURMES=ks.includes(pref)?pref:(ks[0]||'');fillMes();
+    const P=(CURMES||LEGACY)?await loadPublished():null;if(P)useRaw(rawFromPayload(P),false);else{SHOWLOAD=true;renderAll()}return}
   const inArt=!!window.claude?.use;
   const [saved,P]=await Promise.all([inArt?null:DB.get('raw'),loadPublished()]);
   if(inArt)DB.del('raw');
