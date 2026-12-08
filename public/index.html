@@ -14,12 +14,13 @@
 <style>
 /* Layout: barra de carga + filtros pegajosa, luego resumen (KPIs + hallazgos) y módulos de detalle en grilla */
 :root{
+  --g1:#0B3D5C; --g2:#1F6E99; --g3:#7FB0D9; --gl:#A7B1BE;
   --navy:#002060; --sky:#71A0FF; --bg:#F3F5FA; --surface:#FFFFFF; --ink:#141B2D; --muted:#5B6478; --line:#DDE2EE;
   --ok:#1F9D6B; --warn:#D98A00; --bad:#D6453D; --okbg:#E3F4EC; --warnbg:#FDF1DA; --badbg:#FBE5E3; --chip:#E8EEFC;
   --display:"Archivo","Segoe UI",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Arial,sans-serif; --mono:"IBM Plex Mono",Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--navy:#9DBBFF;--sky:#71A0FF;--bg:#0E1424;--surface:#161E33;--ink:#E7ECF7;--muted:#9AA4BC;--line:#2A3552;--ok:#46C690;--warn:#F0B33E;--bad:#F07068;--okbg:#173B2E;--warnbg:#3D3015;--badbg:#42201F;--chip:#22305A;color-scheme:dark}}
-:root[data-theme="dark"]{--navy:#9DBBFF;--sky:#71A0FF;--bg:#0E1424;--surface:#161E33;--ink:#E7ECF7;--muted:#9AA4BC;--line:#2A3552;--ok:#46C690;--warn:#F0B33E;--bad:#F07068;--okbg:#173B2E;--warnbg:#3D3015;--badbg:#42201F;--chip:#22305A;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--g1:#3F86C4;--g2:#7DB3E3;--g3:#B5D3EF;--gl:#6B7690;--navy:#9DBBFF;--sky:#71A0FF;--bg:#0E1424;--surface:#161E33;--ink:#E7ECF7;--muted:#9AA4BC;--line:#2A3552;--ok:#46C690;--warn:#F0B33E;--bad:#F07068;--okbg:#173B2E;--warnbg:#3D3015;--badbg:#42201F;--chip:#22305A;color-scheme:dark}}
+:root[data-theme="dark"]{--g1:#3F86C4;--g2:#7DB3E3;--g3:#B5D3EF;--gl:#6B7690;--navy:#9DBBFF;--sky:#71A0FF;--bg:#0E1424;--surface:#161E33;--ink:#E7ECF7;--muted:#9AA4BC;--line:#2A3552;--ok:#46C690;--warn:#F0B33E;--bad:#F07068;--okbg:#173B2E;--warnbg:#3D3015;--badbg:#42201F;--chip:#22305A;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
@@ -34,8 +35,11 @@ header.top{color:#fff;background:linear-gradient(90deg,rgba(0,32,96,.96) 0%,rgba
 :root[data-theme="dark"] .panel::after,:root[data-theme="dark"] .kpis::after,:root[data-theme="dark"] .logincard::after{opacity:.28}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .panel::after,:root:not([data-theme="light"]) .kpis::after,:root:not([data-theme="light"]) .logincard::after{opacity:.28}}
 .panel{padding-right:22px!important}
-#boot{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .35s}
-#boot img{width:min(260px,60vw);height:auto;border-radius:12px}
+#boot{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .35s}
+/* GIF de carga: se muestra tal cual */
+.bootgif{position:relative;width:min(260px,60vw);line-height:0;isolation:isolate;background:#fff}
+.bootgif img{width:100%;height:auto;border-radius:12px}
+#boot span{color:#5B6478}
 #boot span{font-size:13px;color:var(--muted)}
 #boot.out{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){#boot{transition:none}}
@@ -74,7 +78,7 @@ h2{font-family:var(--display);font-size:17px;margin:0;color:var(--navy);letter-s
 .v.ok{color:var(--ok)!important}.v.warn{color:var(--warn)!important}.v.bad{color:var(--bad)!important}
 .insights{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .ins{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px 12px 18px;min-width:0;cursor:help;outline:none}
-.ins::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--sky)}
+.ins::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--g2)}
 .ins.bad::before{background:var(--bad)}.ins.warn::before{background:var(--warn)}.ins.ok::before{background:var(--ok)}
 .ins .il{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .ins .iv{font-family:var(--display);font-size:26px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1}
@@ -116,6 +120,14 @@ h2{font-family:var(--display);font-size:17px;margin:0;color:var(--navy);letter-s
 .barbtn:hover,.barbtn.sel{background:var(--chip)} .barbtn:focus-visible{outline:2px solid var(--sky)}
 .exec{display:grid;grid-template-columns:minmax(240px,300px) 1fr 1fr;gap:14px}
 @media (max-width:1000px){.exec{grid-template-columns:1fr}}
+.trtip{position:fixed;z-index:65;max-width:420px;max-height:60vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--sky);border-radius:10px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,32,96,.22);font-size:12px;pointer-events:none}
+.trtip[hidden]{display:none}
+.trtip .tt{font-weight:800;font-family:var(--display);color:var(--navy);margin-bottom:4px}
+.trtip .gh{display:flex;align-items:center;gap:6px;font-weight:700;margin:8px 0 3px;padding-top:6px;border-top:1px solid var(--line)}
+.trtip .gh i{width:10px;height:10px;border-radius:2px;background:var(--b);flex:none}
+.trtip .gh span{margin-left:auto;font-weight:600;color:var(--muted)}
+.trtip ul{margin:0;padding-left:16px}.trtip li{margin:1px 0}.trtip li.no{color:var(--bad)}
+#cTrend g[data-ti]{cursor:pointer}#cTrend g[data-ti]:hover rect{opacity:.85}
 .novm{position:fixed;inset:0;z-index:70;background:rgba(0,18,64,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .novm[hidden]{display:none}
 .novc{background:var(--surface);color:var(--ink);border-radius:12px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:5px solid var(--bad)}
@@ -130,8 +142,13 @@ body.client .kpi[data-dr="sin"],body.client #obsTipoPanel{display:none!important
 .cadg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .cadc{padding:0 0 12px;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
 .cadc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,32,96,.12)}.cadc.sel{outline:2px solid var(--sky)}
-.cadh{background:#002060;color:#fff;font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.02em;padding:7px 8px}
-.cadc:nth-child(even) .cadh{background:#1F36C7}
+.cadh{background:var(--b,#002060);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;padding:7px 10px;display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:3px solid var(--b2,transparent)}
+.cadh .lg{background:#fff;border-radius:6px;padding:4px 7px;display:flex;align-items:center;flex:none;height:34px;box-sizing:border-box}
+.cadh .lg img{height:26px;width:auto;max-width:96px;display:block}
+.cadh .nm{flex:1;text-align:left;line-height:1.15}
+.semc .sn{display:flex;align-items:center;gap:6px}
+.semc .sn i{width:10px;height:10px;border-radius:2px;background:var(--b);flex:none;box-shadow:inset 0 -3px 0 var(--b2,transparent)}
+.sema .semc{border-top:4px solid var(--b,var(--line))}
 .cadc svg{width:100%;max-width:210px;display:block;margin:6px auto 0}
 .cadc .gl{font-size:11px;fill:var(--muted);font-family:var(--mono)}
 .cadv{display:inline-block;min-width:74px;padding:4px 10px;border-radius:4px;color:#fff;font-family:var(--display);font-weight:800;font-size:18px;margin-top:-6px}
@@ -236,7 +253,14 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
   </div>
 </div></header>
 
-<div id="boot" role="status" aria-live="polite"><img src="https://cdn.dribbble.com/userupload/25837014/file/original-924555866577efa3b3a5171586e8a6c5.gif" alt=""><span>Cargando el informe…</span></div>
+<div id="boot" role="status" aria-live="polite"><div class="bootgif"><img src="https://cdn.dribbble.com/userupload/25837014/file/original-924555866577efa3b3a5171586e8a6c5.gif" alt=""></div><span>Cargando el informe…</span></div>
+<div class="trtip" id="trTip" hidden role="tooltip"></div>
+<div class="novm" id="confModal" hidden role="dialog" aria-modal="true" aria-labelledby="confT"><div class="novc" style="border-top-color:var(--ok)">
+  <h3 id="confT" style="color:var(--navy)">Confirmar todo</h3>
+  <p style="font-size:16px;font-weight:600;margin:10px 0 6px">¿Seguro que toda la información de mandatos está activa?</p>
+  <div class="small" id="confSub"></div>
+  <div class="acts"><button type="button" class="btn2 ghost" id="confNo">Cancelar</button><button type="button" class="btn2" id="confYes">Sí, confirmar todo</button></div>
+</div></div>
 <div class="novm" id="novModal" hidden role="dialog" aria-modal="true" aria-labelledby="novT"><div class="novc">
   <h3 id="novT">Novedad obligatoria</h3>
   <div class="small" id="novSub"></div>
@@ -365,6 +389,7 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
       <div class="vtools" style="margin:0 0 10px;align-items:center" id="vActions"></div>
       <div class="tw" style="max-height:560px"><table id="tVal"></table></div>
       <div class="small" id="vNote" style="margin-top:6px"></div>
+      <div id="vBottom" style="display:flex;justify-content:flex-end;margin-top:10px"></div>
     </div>
   </section>
 
@@ -400,6 +425,11 @@ function toISO(v){
   m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
   return s.slice(0,10);
 }
+// Fuera de mandato: solo cuenta si trae detalle y el PDV es de una cadena/formato que está en la ejecución de mandato (p. ej. omite Rosado / HIPER)
+function pdvFmt(r){const p=norm((r.fmtPdv||'')+' '+(r.pdv||''));
+  return /\bAKI\b/.test(p)?'AKI':/MAXI/.test(p)?'SUPERMAXI':/\bTIA\b/.test(p)?'TIA':/CORAL/.test(p)?'CORAL':/MSM|SANTA ?MARIA/.test(p)?'MSM':''}
+function fueraOK(r,fmts){if(!String(r.detalle||'').trim())return false;const f=pdvFmt(r);return !!f&&fmts.has(f)}
+function cleanFuera(D){const fm=new Set(D.base.map(b=>b.fmt));D.fuera=(D.fuera||[]).filter(r=>fueraOK(r,fm));return D}
 function fmtFromForm(form,fmtPdv){
   const m=norm(form).match(/MT\s+(.+?)\s+-/);let f=m?m[1]:'';
   if(!f){const p=norm(fmtPdv);f=/AKI/.test(p)?'AKI':/MAXI/.test(p)?'SUPERMAXI':/TIA/.test(p)?'TIA':p;}
@@ -557,12 +587,15 @@ function consolidate(f){OMIT=[];
     const L=cand.get(k)||[];
     let w=null;for(const e of L){if(!w||RANK[e.res]>RANK[w.res]||(RANK[e.res]===RANK[w.res]&&e.ejec>w.ejec))w=e}
     const last=L.reduce((m,e)=>!m||e.ejec>m.ejec?e:m,null);
-    let st;
-    if(!w)st=SINING;
+    // Si algún PDV reporta que el SKU no codifica, la promoción queda NO CODIFICA en todo el formato (no cuenta como activa)
+    const nc=L.filter(e=>e.obsCat==='No codifica').reduce((m,e)=>!m||e.ejec>m.ejec?e:m,null);
+    let st,resW=w?w.res:null;
+    if(nc){w=nc;st='VALIDADO - NO CODIFICA';resW='NO'}
+    else if(!w)st=SINING;
     else if(w.res==='OK')st='VALIDADO - ACTIVO';
     else if(w.res==='OBS')st=w.obsCat==='No codifica'?'VALIDADO - NO CODIFICA':'VALIDADO - ACTIVO CON OBSERVACION';
     else st=w.obsCat==='No codifica'?'VALIDADO - NO CODIFICA':'VALIDADO - NO ACTIVA';
-    return {...b,k,st,w,res:w?w.res:null,nEval:L.length,evalTot:tot.get(k)||0,nPdv:new Set(L.map(e=>e.pdvId)).size,
+    return {...b,k,st,w,res:resW,nEval:L.length,evalTot:tot.get(k)||0,nPdv:new Set(L.map(e=>e.pdvId)).size,
       d:w?w.d:'',fechaResp:w?w.ejec:'',pdv:w?w.pdv:'',pdvId:w?w.pdvId:'',mer:w?w.mer:'',obs:w?w.obs:'',obsCat:w?w.obsCat:'',foto:w?w.foto:'',mom:w?w.mom:'',
       obsAll:L.filter(e=>e.obs&&e.obsCat!=='Sin detalle').map(e=>e.pdv+': '+e.obs).filter((v,i,a)=>a.indexOf(v)===i).join(' | '),
       obsTipos:[...new Set(L.map(e=>e.obsCat).filter(c=>c&&c!=='Sin detalle'))].join(', '),h:hashKey(k)};
@@ -612,16 +645,31 @@ function execCharts(R,aF){
     <span class="small">${v>=m?`Margen sobre la meta: ${fn(Math.floor((t.ok+t.obs)-m*t.n))} promociones`:`Faltan ${fn(Math.ceil(m*t.n-(t.ok+t.obs)))} promociones activas para llegar a la meta`}</span>`;
   // semáforo
   const F=[...aF].sort((a,b)=>(b.pa??0)-(a.pa??0));
-  $('#cSema').innerHTML=F.map(a=>{const q=mtone(a.pa);return `<div class="semc" style="--c:${mcol(q)}" title="${esc(a.k)}: ${a.ok+a.obs} de ${a.n} activas"><div class="sn">${esc(a.k)}</div><div class="sv">${fp(a.pa)}</div><div class="sd" style="color:${mcol(q)}">${mico(q)} ${pp(a.pa-m)}</div><div class="small">${fn(a.n)} promociones</div></div>`}).join('');
+  $('#cSema').innerHTML=F.map(a=>{const q=mtone(a.pa);const fb=fmtBrand(a.k);return `<div class="semc" style="--c:${mcol(q)};--b:${fb.b};--b2:${fb.b2}" title="${esc(a.k)}: ${a.ok+a.obs} de ${a.n} activas"><div class="sn"><i></i>${esc(a.k)}</div><div class="sv">${fp(a.pa)}</div><div class="sd" style="color:${mcol(q)}">${mico(q)} ${pp(a.pa-m)}</div><div class="small">${fn(a.n)} promociones</div></div>`}).join('');
   $('#semLeg').innerHTML=metaLegend();
   // pareto de motivos
   const no=R.filter(r=>r.res==='NO').concat(OMIT);const mot=new Map();
   no.forEach(r=>{const k=r.obsCat==='No codifica'?'No codifica':/agotado/i.test(r.obsCat||'')?'Agotado / no presente':r.obsCat&&r.obsCat!=='Sin detalle'?r.obsCat:'Sin motivo indicado';mot.set(k,(mot.get(k)||0)+1)});
   const P=[...mot].sort((a,b)=>b[1]-a[1]);const mxP=Math.max(1,...P.map(x=>x[1]));let cum=0;
-  $('#cPar').innerHTML=P.length?P.map(([k,n])=>{cum+=n;return `<div class="par" title="${esc(k)}: ${n} de ${no.length} no activas"><span class="n">${esc(k)}</span><div class="btrack"><i style="width:${n/mxP*100}%;background:${k==='Sin motivo indicado'?'var(--muted)':'var(--bad)'}"></i></div><span class="p" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap"><b>${n}</b> <span class="small">${Math.round(cum/no.length*100)}% acum.</span></span></div>`}).join(''):'<p class="small">Todas las promociones auditadas estaban activas. 🎉</p>';
+  $('#cPar').innerHTML=P.length?P.map(([k,n])=>{cum+=n;return `<div class="par" title="${esc(k)}: ${n} de ${no.length} no activas"><span class="n">${esc(k)}</span><div class="btrack"><i style="width:${n/mxP*100}%;background:${k==='Sin motivo indicado'?'var(--gl)':k==='No codifica'?'var(--g1)':'var(--g2)'}"></i></div><span class="p" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap"><b>${n}</b> <span class="small">${Math.round(cum/no.length*100)}% acum.</span></span></div>`}).join(''):'<p class="small">Todas las promociones auditadas estaban activas. 🎉</p>';
   const top=P[0];$('#parNote').textContent=top?`${top[0]} explica ${Math.round(top[1]/no.length*100)}% de las ${no.length} promociones no activas.`:'';
   $('#metaNote').textContent=`Meta de activación: ${Math.round(m*100)}%. Verde cumple, ámbar está a menos de 5 puntos, rojo está por debajo.`;
 }
+// Logos y colores de marca por cadena y por formato
+const BRAND_LOGO={fav:'data:image/png;base64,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',coral:'data:image/png;base64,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',tia:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHcAAABICAMAAAD7y5rAAAAAkFBMVEXjBRMAAAD5AgW5AADjBRLZBhHjBRLjBRLjBRLiBhLiBRJ/AADfBRLeBhL/ACTfBhEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnwcCAAAAMHRSTlP+AAcDqxEvktBOcAIudAdKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYlZ1YAAADo0lEQVR42q2Z7aKkIAiGgfxuzp77v9vVmhrsiIUO++tso2+gPiABOtCYwwWLEdpoYNgCYFQNiFkx24IxwJRhUvpLm7dpTjX761UDqOgS/sC0rm6V/mFRdpOyYABV6xSKuyuFWV0PujlM3lGk3IotS0C699zC7Kd1I+iWKm2602HOqlGpu2TheV2CpMVGJtW0rEfwWmx84RTlaUCNjS9s57w7QY2NZVo3EBGosTHPZosrKvH2hePrC3lQ528+RvnfhL8hOdwyGlhi1noJx57jbjRs2+AyBSC35pJ+0853h+p1hM2XbV1X7u/+Z8OWhWwJIXu8nnZOUPnbBoLZCqoy4dVa3qx/HGsMLI8q3ShkoGe2bKvnYoyOLaRgTLcNhD0DOe9NZd54qiZe8x8uHRQKPlrcRtr8y8tQn2lb+ZuamaCcNyOWeOdgvNS1IVkJqj6nFj7UCwVzW5dw5Xvj70+CQ9v0JV38Fb1qHmzCz/4WmJ3TphDDSrc1u5UybmDbWETnjxBD5m9+/ebxzVum+cS8byxI6yIntWgGdfP/L82D7Y+bEpH2omRrXacqXI+Drc9PoeKGPDsJm3LZT706PZVsCo+w4cWb4TJQbZUYwgNsLJ0DRgNFra/81WODpEHBnxaEGMIUNoiae5HxMwkrBDfYoC422u/6i3bZU6+lVjhefH2F2bvYEEp49ykQxBje6XaxIRxdBm4phlxXh41UFoCgq9u+wgXieX8AG0IWYgmjGUODnFcD2Gif60/C6FVsMIMNErCw3FdsMI4NKyT7dG4rOYZcV48Nf6Mrx5DrKrFBJLS+ItOVsHHq6rEh9jkc3mPjTreDDWlbPcIG01VjQ8q8T7DBdLXYkHTDTcVmkPNKjw0r6D7CBvNXh42X2KZ8hA2mq6823Dg2mK4eG07sgdxig+nqseGGsOG47kC1IfUpH2HjRvem2gjQvZ52sPHR1WPjrsrpYeOjq8dGe0yO0buYzJ0dERuH7sglRQC0+xTPMjY+/uqxIaxfiO6wJF8jYeqSMtCpTBfdgd4G0UDHP17irOxt0ODd9/igCr3juxZsvOTN0e5oPvmw2de9723oe/621tVj47654WRsnLp6bLybOXIP6SVXG4fuWG9jF7ZG+nrRwcbp70Bv492HxabHPuexXvcJbo6vlFN4S/TvS5sMS9tdoY6/gaQ4m6rzXM549SMTUUwbropzGW1r418Trk/stb+fvYt76yaY7UvNPtZehrKR/wHVPxv4pjb7ugAAAABJRU5ErkJggg==',msm:'data:image/png;base64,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'};
+function cadBrand(k){const u=String(k||'').toUpperCase();
+  if(/FAVORITA/.test(u))return {lg:BRAND_LOGO.fav,b:'#D7262C',b2:'#3A3A3A'};
+  if(/ORTIZ|CORAL/.test(u))return {lg:BRAND_LOGO.coral,b:'#1667B4',b2:'#F5B416'};
+  if(/TIENDAS INDUSTRIALES|^TIA\b/.test(u))return {lg:BRAND_LOGO.tia,b:'#E10A14',b2:'#FFFFFF'};
+  if(/MSM|SANTA ?MAR/.test(u))return {lg:BRAND_LOGO.msm,b:'#1E7A36',b2:'#F7B500'};
+  return {lg:'',b:'#002060',b2:'#71A0FF'}}
+function fmtBrand(k){const u=String(k||'').toUpperCase();
+  if(/^AKI/.test(u))return {b:'#F2B705',b2:'#D7262C'};
+  if(/SUPERMAXI/.test(u))return {b:'#C8102E',b2:'#1B3F8F'};
+  if(/^TIA/.test(u))return {b:'#E10A14',b2:'#FFFFFF'};
+  if(/CORAL/.test(u))return {b:'#1667B4',b2:'#F5B416'};
+  if(/MSM|SANTA ?MAR/.test(u))return {b:'#1E7A36',b2:'#F7B500'};
+  return {b:'#002060',b2:'#71A0FF'}}
 function cadGauges(R){
   const el=$('#cCad');if(!el)return;const m=META(),A=agg(R,'cadena').filter(a=>a.k).sort((a,b)=>(b.pa??0)-(a.pa??0));
   if(!A.length){el.innerHTML='<p class="small">Sin datos con este filtro.</p>';return}
@@ -629,8 +677,8 @@ function cadGauges(R){
   const arc=(a,b)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`};
   const cur=($('#fCad')||{}).value||'';
   el.innerHTML=A.map(a=>{const v=a.pa||0,tn=mtone(v),c=mcol(tn),mk=[pt(m),[cx+(r-16)*Math.cos(ang(m)),cy-(r-16)*Math.sin(ang(m))],[cx+(r+16)*Math.cos(ang(m)),cy-(r+16)*Math.sin(ang(m))]];
-    return `<button type="button" class="cadc${cur===a.k?' sel':''}" data-cad="${esc(a.k)}" title="${esc(a.k)}: ${a.ok+a.obs} de ${a.n} promociones activas · ${a.no} no activas · meta ${Math.round(m*100)}%">
-      <div class="cadh">${esc(a.k)}</div>
+    return `<button type="button" class="cadc${cur===a.k?' sel':''}" data-cad="${esc(a.k)}" style="--b:${cadBrand(a.k).b};--b2:${cadBrand(a.k).b2}" title="${esc(a.k)}: ${a.ok+a.obs} de ${a.n} promociones activas · ${a.no} no activas · meta ${Math.round(m*100)}%">
+      <div class="cadh">${cadBrand(a.k).lg?`<span class="lg"><img src="${cadBrand(a.k).lg}" alt=""></span>`:''}<span class="nm">${esc(a.k)}</span></div>
       <svg viewBox="0 0 200 118" role="img" aria-label="${esc(a.k)} ${fp(v)}">
         <path d="${arc(0,1)}" stroke="var(--chip)" stroke-width="30" fill="none"/>
         <path d="${arc(0,Math.max(.001,v))}" stroke="${c}" stroke-width="30" fill="none"/>
@@ -643,31 +691,41 @@ function bars(el,rows,label){
   rows.sort((a,b)=>(b.pa??0)-(a.pa??0));
   $(el).innerHTML=rows.length?rows.map(a=>`<div class="bar"><span class="n" title="${esc(a.k)}">${esc(label?label(a):a.k)}</span><div class="track" title="${a.ok} activas · ${a.obs} con obs. · ${a.no} no activas"><i class="i-ok" style="width:${a.ok/a.n*100}%"></i><i class="i-obs" style="width:${a.obs/a.n*100}%"></i><i class="i-no" style="width:${a.no/a.n*100}%"></i></div><span class="p">${fp(a.pa)}</span></div>`).join(''):'<p class="small">Sin evaluaciones con este filtro.</p>';
 }
+let TRD=[];
+// barra con esquinas superiores redondeadas y base plana
+function rbar(x,y,w,h){h=Math.max(0,h);if(!h)return '';const r=Math.min(6,w/2,h);return `M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`}
+function trTipHtml(d){const g=new Map();d.rows.forEach(r=>{const k=(r.cadena||'—')+' · '+r.fmt;if(!g.has(k))g.set(k,{fmt:r.fmt,L:[]});g.get(k).L.push(r)});
+  const act=d.ok+d.obs,MAX=12;
+  return `<div class="tt">Implementación ${dmy(d.ini)}</div><div class="small">Termina: ${esc(d.fins)}<br>${fn(act)} de ${fn(d.n)} activas · ${fp(d.pa)}</div>`+
+   [...g].sort((x,y)=>y[1].L.length-x[1].L.length).map(([k,o])=>{const L=o.L.sort((p,q)=>(p.res==='NO'?0:1)-(q.res==='NO'?0:1)||(p.sku<q.sku?-1:1));const a2=L.filter(r=>r.res!=='NO').length;const fb=fmtBrand(o.fmt);
+     return `<div class="gh" style="--b:${fb.b}"><i></i>${esc(k)}<span>${a2}/${L.length} activas</span></div><ul>${L.slice(0,MAX).map(r=>`<li class="${r.res==='NO'?'no':''}">${esc(r.sku)}${typeof r.dcto==='number'?' · '+(r.dcto*100).toFixed(0)+'%':''}${r.res==='NO'?' — no activa':''}</li>`).join('')}${L.length>MAX?`<li class="small">y ${L.length-MAX} SKU más…</li>`:''}</ul>`}).join('')}
+function placeTip(t,e){const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);t.style.left=x+'px';t.style.top=y+'px'}
 function trend(E){
   // columnas agrupadas TOTAL vs ACTIVA por fecha + línea de % de cumplimiento (etiquetas en recuadro)
-  const a=agg(E.filter(r=>r.ini||r.fin),r=>(r.ini||'')+'|'+(r.fin||'')).sort((x,y)=>x.k<y.k?-1:1);a.forEach(d=>{[d.ini,d.fin]=d.k.split('|')});
+  const EE=E.filter(r=>r.ini);const a=agg(EE,'ini').sort((x,y)=>x.k<y.k?-1:1);a.forEach(d=>{d.rows=EE.filter(r=>r.ini===d.k);d.ini=d.k;d.fins=[...new Set(EE.filter(r=>r.ini===d.k).map(r=>r.fin))].sort().map(dmy).join(', ')});
   if(!a.length){$('#cTrend').innerHTML='<p class="small">Sin promociones con este filtro.</p>';$('#trendNote').textContent='';return}
-  const W=Math.max(760,a.length*100),H=330,L=16,R=16,T=20,Bm=44,ih=H-T-Bm,iw=W-L-R;
+  const W=Math.max(760,a.length*80),H=330,L=16,R=16,T=20,Bm=44,ih=H-T-Bm,iw=W-L-R;
   const mx=Math.max(...a.map(d=>d.n)),top=mx*1.85;               // barras en la mitad inferior
   const y=v=>T+ih-(v/top)*ih,slot=iw/a.length,bw=Math.max(8,Math.min(30,slot*.3));
   const pMin=Math.min(...a.map(d=>d.pa)),lo=Math.max(0,Math.min(pMin-.05,.85));
   const yp=v=>T+18+(1-(v-lo)/(1-lo||1))*(ih*.42);                  // línea en la franja superior
-  const C1='#0B3D5C',C2='#1F6E99',CL='#A7B1BE';
+  const C1='var(--g1)',C2='var(--g3)',CL='var(--gl)';
   const pts=a.map((d,i)=>[L+slot*i+slot/2,yp(d.pa)]);
   const line=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${CL}" stroke-width="3" stroke-linejoin="round"/>`;
   const cols=a.map((d,i)=>{const cx=pts[i][0],act=d.ok+d.obs,x1=cx-bw-2,x2=cx+2;
     const lab=`${(d.pa*100).toFixed(2)}%`,lw=lab.length*7.6+12,lx=Math.min(W-R-lw,cx+6),ly=pts[i][1]-24;
-    return `<g><title>Vigencia ${dmy(d.ini)} al ${dmy(d.fin)} · ${d.n} promociones auditadas · ${act} activas (${d.ok} según mandato, ${d.obs} con observación) · ${d.no} no activas · ${fp(d.pa)}</title>
-      <rect x="${x1}" y="${y(d.n)}" width="${bw}" height="${Math.max(0,y(0)-y(d.n))}" fill="${C1}"/><rect x="${x2}" y="${y(act)}" width="${bw}" height="${Math.max(0,y(0)-y(act))}" fill="${C2}"/>
+    return `<g data-ti="${i}"><rect x="${cx-slot/2}" y="${T}" width="${slot}" height="${ih}" fill="transparent"/>
+      <path d="${rbar(x1,y(d.n),bw,y(0)-y(d.n))}" fill="${C1}"/><path d="${rbar(x2,y(act),bw,y(0)-y(act))}" fill="${C2}"/>
       <text x="${x1+bw/2}" y="${y(d.n)-6}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">${d.n}</text>${act?`<text x="${x2+bw/2}" y="${y(act)-6}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">${act}</text>`:''}
-      <text x="${cx}" y="${H-Bm+17}" text-anchor="middle" style="font-size:12px">${dmy(d.ini)}</text><text x="${cx}" y="${H-Bm+31}" text-anchor="middle" style="font-size:12px">al ${dmy(d.fin)}</text></g>`}).join('');
+      <text x="${cx}" y="${H-Bm+20}" text-anchor="middle" style="font-size:12px">${dmy(d.ini)}</text></g>`}).join('');
   const tags=a.map((d,i)=>{const lab=`${(d.pa*100).toFixed(2)}%`,lw=lab.length*7.4+12,cx=pts[i][0],lx=Math.min(W-R-lw,cx+6),ly=Math.max(2,pts[i][1]-26);
-    return `<circle cx="${cx}" cy="${pts[i][1]}" r="4" fill="${CL}" stroke="var(--surface)" stroke-width="2"/><rect x="${lx}" y="${ly}" width="${lw}" height="20" rx="2" fill="#002060"/><text x="${lx+lw/2}" y="${ly+14}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">${lab}</text>`}).join('');
-  $('#cTrend').innerHTML=`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin:0 auto;min-width:${W}px;max-width:${Math.max(W,900)}px" role="img" aria-label="Total y activas por vigencia de la promoción con % de cumplimiento">
+    return `<circle cx="${cx}" cy="${pts[i][1]}" r="4" fill="${CL}" stroke="var(--surface)" stroke-width="2"/><rect x="${lx}" y="${ly}" width="${lw}" height="20" rx="10" fill="#002060"/><text x="${lx+lw/2}" y="${ly+14}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">${lab}</text>`}).join('');
+  TRD=a;{const t=$('#trTip');if(t){t.dataset.i='';t.hidden=true}}
+  $('#cTrend').innerHTML=`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin:0 auto;min-width:${W}px;max-width:${Math.max(W,900)}px" role="img" aria-label="Total y activas por fecha de implementación con % de cumplimiento">
     <line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>${cols}${line}${tags}</svg></div>
     <div class="legend" style="justify-content:center"><span style="--c:${C1}">TOTAL</span><span style="--c:${C2}">ACTIVA</span><span style="--c:${CL}">% cumplimiento</span></div>`;
   const big=a.filter(d=>d.n>=10),worst=[...big].sort((p,q)=>p.pa-q.pa)[0],most=[...a].sort((p,q)=>q.n-p.n)[0];
-  $('#trendNote').textContent='Agrupado por vigencia del mandato (fecha de inicio y fin de cada promoción). '+(most?`Vigencia con más promociones: ${dmy(most.ini)} al ${dmy(most.fin)} (${most.n}). `:'')+(worst&&worst.pa<1?`Vigencia más baja con 10 o más promociones: ${dmy(worst.ini)} al ${dmy(worst.fin)} con ${fp(worst.pa)}.`:'');
+  $('#trendNote').textContent='Agrupado por fecha de implementación de cada promoción (pasa el cursor por una barra para ver sus fechas de fin). '+(most?`Fecha con más promociones: ${dmy(most.ini)} (${most.n}). `:'')+(worst&&worst.pa<1?`Fecha más baja con 10 o más promociones: ${dmy(worst.ini)} con ${fp(worst.pa)}.`:'');
 }
 function heat(E){
   const fm=[...new Set(E.map(e=>e.fmt))].sort(),ct=[...new Set(E.map(e=>e.cat))].sort();
@@ -735,20 +793,21 @@ function render(){
 function obsPanels(E){
   const o=E.filter(e=>e.obs&&e.obsCat!=='Sin detalle');const c=new Map();o.forEach(e=>c.set(e.obsCat,(c.get(e.obsCat)||0)+1));
   const mx=Math.max(1,...c.values());
-  $('#cObs').innerHTML=c.size?'<div class="bars">'+[...c].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="bar barbtn${VIEW.obsSel===k?' sel':''}" data-oc="${esc(k)}" title="Ver detalle de ${esc(k)}"><span class="n">${esc(k)}</span><div class="track"><i style="width:${n/mx*100}%;background:${k==='No codifica'?'var(--bad)':/^Vigencia/.test(k)?'var(--warn)':'var(--sky)'}"></i></div><span class="p">${n}</span></button>`).join('')+'</div>':'<p class="small">Sin observaciones con este filtro.</p>';
+  $('#cObs').innerHTML=c.size?'<div class="bars">'+[...c].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="bar barbtn${VIEW.obsSel===k?' sel':''}" data-oc="${esc(k)}" title="Ver detalle de ${esc(k)}"><span class="n">${esc(k)}</span><div class="track"><i style="width:${n/mx*100}%;background:${k==='No codifica'?'var(--g1)':/^Vigencia/.test(k)?'var(--g3)':'var(--g2)'}"></i></div><span class="p">${n}</span></button>`).join('')+'</div>':'<p class="small">Sin observaciones con este filtro.</p>';
   obsDetail(o);
   const cod=E.filter(e=>e.obsCat==='No codifica');
   const fmts=[...new Set(cod.map(e=>e.fmt))].sort();
   $('#codAcc').innerHTML=fmts.length?fmts.map(fm=>{
     const L=cod.filter(e=>e.fmt===fm),open=VIEW.codOpen.has(fm);
-    const pdvs=[...new Set(L.map(e=>e.pdv))].sort();
-    const head=`<button type="button" class="acch" data-cf="${esc(fm)}" aria-expanded="${open}"><span><b>${esc(fm)}</b><span class="m">${new Set(L.map(e=>e.sku)).size} SKU · ${pdvs.length} PDV</span></span><span class="ar">${open?'Ocultar PDV ▴':'Ver PDV ▾'}</span></button>`;
+    const G=new Map();L.forEach(e=>{const k=e.sku+'|'+(e.dcto??'')+'|'+e.ini+'|'+e.fin;if(!G.has(k))G.set(k,{sku:e.sku,dcto:e.dcto,ini:e.ini,fin:e.fin,cat:e.cat,P:new Set()});G.get(k).P.add(e.pdvId)});
+    const S=[...G.values()].sort((a,b)=>(a.cat+a.sku)<(b.cat+b.sku)?-1:1);
+    const head=`<button type="button" class="acch" data-cf="${esc(fm)}" aria-expanded="${open}"><span><b>${esc(fm)}</b><span class="m">${S.length} SKU promocional${S.length===1?'':'es'} no codifica${S.length===1?'':'n'}</span></span><span class="ar">${open?'Ocultar ▴':'Ver SKU ▾'}</span></button>`;
     if(!open)return head;
-    const rows=pdvs.map(pv=>{const P=L.filter(e=>e.pdv===pv);return `<tr><td><b>${esc(pv)}</b><div class="small">${esc(P[0].ciudad||'')}</div></td><td><ul class="skulist">${P.map(e=>`<li>${esc(e.sku)} <span class="small">· ${typeof e.dcto==='number'?(e.dcto*100).toFixed(0)+'% · ':''}${e.ini?dmy(e.ini)+' al '+dmy(e.fin):''}</span> ${resPill(e.res)}</li>`).join('')}</ul></td><td style="white-space:nowrap">${[...new Set(P.map(e=>dmy(e.d)))].join(', ')}</td><td>${(()=>{const f=P.find(e=>e.foto);return fotoCell(f?f.foto:'')})()}</td></tr>`}).join('');
-    return head+`<div class="accb"><div class="tw" style="max-height:none"><table><thead><tr><th>PDV</th><th>SKU · descuento · vigencia del mandato</th><th>Fecha visita</th><th>Foto</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    const rows=S.map(x=>`<tr><td><b>${esc(x.sku)}</b><div class="small">${esc(x.cat||'')}</div></td><td>${typeof x.dcto==='number'?(x.dcto*100).toFixed(0)+'%':esc(x.dcto??'')}</td><td style="white-space:nowrap">${x.ini?dmy(x.ini)+' al '+dmy(x.fin):'—'}</td><td>${stPill('VALIDADO - NO CODIFICA')}</td></tr>`).join('');
+    return head+`<div class="accb"><div class="tw" style="max-height:none"><table><thead><tr><th>SKU promocional</th><th>Descuento</th><th>Vigencia del mandato</th><th>Status en el formato</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }).join(''):'<p class="small">Ninguna observación indica producto no codificado con este filtro.</p>';
   const g=new Set(cod.map(e=>e.fmt+'|'+e.sku));
-  $('#codNote').textContent=cod.length?`${g.size} SKU-formato en ${new Set(cod.map(e=>e.pdvId)).size} PDV, según observaciones que mencionan que el producto no está codificado. Presiona un formato para ver los PDV.`:'Ninguna observación indica producto no codificado.';
+  $('#codNote').textContent=cod.length?`${g.size} SKU-formato en ${new Set(cod.map(e=>e.pdvId)).size} PDV, según observaciones que mencionan que el producto no está codificado. Estos SKU no cuentan como activos en su formato. Presiona un formato para ver los SKU.`:'Ninguna observación indica producto no codificado.';
 }
 function fotoCell(u){
   if(!u)return `<span class="pill p-mut" title="La cadena no permite tomar fotos en percha">Sin foto · ${FOTO_JUST}</span>`;
@@ -839,7 +898,7 @@ function insights(f,E,R,aF,aC,t){
   {const o=E.filter(e=>e.obsCat&&e.obsCat!=='Sin detalle');if(o.length){const m=new Map();o.forEach(e=>m.set(e.obsCat,(m.get(e.obsCat)||0)+1));const top=[...m].sort((a,b)=>b[1]-a[1]);
     T.push({c:'warn',l:'Observaciones de campo',v:fn(o.length),s:`más frecuente: ${top[0][0]}`,tip:tipTable('Observaciones por tipo',top.map(x=>[x[0],fn(x[1])]))});}}
   // 10. fuera de mandato
-  {const fu=DATA.fuera.filter(r=>!fmtSel||fmtFromForm(r.form,r.fmtPdv)===fmtSel);if(fu.length)T.push({c:'',l:'Promociones fuera de mandato',v:fn(fu.length),s:'reportadas por el PDV',tip:tipTable('Detalle reportado',fu.map(r=>[r.pdv.replace(/ \/ UL$/,''),'']),fu.map(r=>r.detalle).filter(Boolean).join(' · '))});}
+  {const fu=DATA.fuera.filter(r=>!fmtSel||pdvFmt(r)===fmtSel);if(fu.length)T.push({c:'',l:'Promociones fuera de mandato',v:fn(fu.length),s:'reportadas por el PDV',tip:tipTable('Detalle reportado',fu.map(r=>[r.pdv.replace(/ \/ UL$/,''),'']),fu.map(r=>r.detalle).filter(Boolean).join(' · '))});}
   $('#insights').innerHTML=T.map(x=>`<div class="ins ${x.c||''}" tabindex="0"><div class="il">${esc(x.l)}</div><div class="iv">${esc(x.v)}</div><div class="is">${esc(x.s||'')}</div><div class="ih">Ver detalle ⓘ</div>${x.tip}</div>`).join('');
 }
 
@@ -937,7 +996,7 @@ async function loadPublished(){
 function useRaw(raw,isDraft){
   RAW=raw;DRAFT=!!isDraft;
   $('#nBase').textContent=(RAW.meta.base||'')+(RAW.meta.sheet?' · '+RAW.meta.sheet:'');$('#nAns').textContent=RAW.meta.ans||'';
-  DATA=raw.v3?(applyTiaQ(raw.base,raw.evals),{base:raw.base,evals:raw.evals,fuera:raw.fuera,sinMatch:[],meta:{...raw.meta}}):build(RAW.base,RAW.ans,{...RAW.meta});setupFilters();setupValid();subscribeVals();renderAll();
+  DATA=cleanFuera(raw.v3?(applyTiaQ(raw.base,raw.evals),{base:raw.base,evals:raw.evals,fuera:raw.fuera,sinMatch:[],meta:{...raw.meta}}):build(RAW.base,RAW.ans,{...RAW.meta}));setupFilters();setupValid();subscribeVals();renderAll();
 }
 function mesKey(){const m=DATA?DATA.meta:{};if(m.mesKey)return m.mesKey;const mes=norm(m.sheet||'').replace(/^BASE DE DATOS\s*-?\s*/,'')||'MES';const y=(String(m.base||'')+' '+String(m.ans||'')).match(/20\d\d/);return slug(mes+(y?'-'+y[0]:''))}
 const fdt=iso=>{if(!iso)return '';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})};
@@ -1121,11 +1180,11 @@ function renderValid(opt){const keep=opt&&opt.keepTable;
   const pendVis=VROWS.filter(r=>!(it[r.h]&&it[r.h].d)).length,pendAll=all.length-nVal;
   const env=(VALS[slug(sup)]||{}).envio;
   $('#vActions').innerHTML=closedInfo()?`<div class="bar-note ok" style="margin:0;flex:1">La coordinación cerró la validación el ${esc(fdt(closedInfo().at))}. Ya no se puede editar.</div>`:lk?`<div class="bar-note ok" style="margin:0;flex:1">Validación enviada · ${esc(fdt(env&&env.at))} · La coordinación ya puede generar el informe final.<button type="button" class="btn2 ghost" data-va="reopen"${canW()?'':' disabled'}>Reabrir para corregir</button></div>`:
-    `<button type="button" class="btn2 ghost" data-va="confall"${canW()&&pendVis?'':' disabled'}>Confirmar las ${fn(pendVis)} pendientes visibles</button>
-     <span class="confirm" id="sendBox"><button type="button" class="btn2" data-va="send"${canW()?'':' disabled'}>Enviar validación</button></span>
+    `<span class="confirm" id="sendBox"><button type="button" class="btn2" data-va="send"${canW()?'':' disabled'}>Enviar validación</button></span>
      <span class="small">${pendAll?`Quedan ${fn(pendAll)} pendientes.`:'Todas validadas. Ya puedes enviar.'}</span>`;
   const head=`<thead><tr><th>Promoción</th><th>Vigencia del mandato</th><th>Auditoría de campo</th><th>Foto</th><th style="min-width:230px">Validación del supervisor</th><th style="min-width:220px">Novedad</th></tr></thead>`;
   if(!keep)$('#tVal').innerHTML=head+'<tbody>'+VROWS.map(r=>vRowHtml(r,lk)).join('')+'</tbody>';
+  $('#vBottom').innerHTML=(!closedInfo()&&!lk&&pendAll)?`<button type="button" class="btn2" data-va="confmodal"${canW()?'':' disabled'}>✓ Confirmar todo (${fn(pendAll)} pendientes)</button>`:'';
   $('#vNote').textContent=VROWS.length?`${fn(VROWS.length)} promociones en esta vista. Lo que marcas se guarda solo.`:($('#vfEstado').value==='pend'?'No te quedan promociones pendientes con este filtro.':'Ninguna promoción con este filtro.');
 }
 function stCell(r,v){
@@ -1133,6 +1192,17 @@ function stCell(r,v){
   if(v&&v.d==='conf')return `${stPill(r.stCampo)}<div class="small" style="margin-top:3px">✓ Confirmado por supervisor</div>`;
   return stPill(r.stCampo);
 }
+// Confirmar todo con mensaje de confirmación
+let CONFSET=null;
+function openConf(sup,visOnly){const it=(VALS[slug(sup)]||{}).items||{};
+  const src=visOnly?VROWS:recordsAll().filter(r=>r.sup===sup);const pend=src.filter(r=>!(it[r.h]&&it[r.h].d));
+  const no=pend.filter(r=>ST2RES[r.stCampo]==='NO'&&!((it[r.h]||{}).nov||'').trim()),ok=pend.filter(r=>!no.includes(r));
+  CONFSET=ok;
+  $('#confSub').innerHTML=`Se confirmarán <b>${fn(ok.length)}</b> promociones pendientes de <b>${esc(sup)}</b> con el resultado de campo${visOnly?' (solo las visibles con el filtro actual)':''}.`+
+    (no.length?`<br><span style="color:var(--bad)"><b>${fn(no.length)}</b> no activa(s) quedan pendientes porque necesitan novedad o causal: valídalas una por una.</span>`:'');
+  $('#confYes').disabled=!ok.length;$('#confModal').hidden=false;setTimeout(()=>$('#confNo').focus(),30)}
+$('#confNo').addEventListener('click',()=>{$('#confModal').hidden=true;CONFSET=null});
+$('#confYes').addEventListener('click',()=>{(CONFSET||[]).forEach(r=>{STICKY.add(r.h);queueItem(r.sup,r.h,{d:'conf',st:r.stCampo},300)});$('#confModal').hidden=true;CONFSET=null;setTimeout(renderValid,60)});
 // Novedad obligatoria cuando el status final del supervisor es no activa / no codifica
 function finalSt(r){const v=valItem(r)||{};return v.d==='corr'&&v.st?v.st:v.d==='conf'?r.stCampo:''}
 function needNov(r){const st=finalSt(r);return !!st&&ST2RES[st]==='NO'}
@@ -1222,6 +1292,8 @@ $('#bClearF').addEventListener('click',()=>{FIL.forEach(i=>{const el=$('#'+i);if
 $('#bClearV').addEventListener('click',()=>{$('#vfEstado').value='all';$('#vfCamp').value='';$('#vq').value='';STICKY.clear&&STICKY.clear();renderValid()});
 [...FIL,'fVig','fFinal','fOmit'].forEach(i=>$('#'+i).addEventListener('change',()=>{VIEW.sort=null;render()}));
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;VIEW.tab=b.dataset.t;VIEW.sort=null;$('#q').value='';render()});
+$('#cTrend').addEventListener('mousemove',e=>{const g=e.target.closest('g[data-ti]'),t=$('#trTip');if(!g){t.hidden=true;return}const d=TRD[+g.dataset.ti];if(!d)return;if(t.dataset.i!==g.dataset.ti){t.innerHTML=trTipHtml(d);t.dataset.i=g.dataset.ti}t.hidden=false;placeTip(t,e)});
+$('#cTrend').addEventListener('mouseleave',()=>{$('#trTip').hidden=true;$('#trTip').dataset.i=''});
 $('#cCad').addEventListener('click',e=>{const b=e.target.closest('[data-cad]');if(!b)return;const sel=$('#fCad');if(!sel)return;sel.value=sel.value===b.dataset.cad?'':b.dataset.cad;sel.dispatchEvent(new Event('change',{bubbles:true}));render()});
 $('#tDet').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;VIEW.sort={k,d:VIEW.sort?.k===k?-VIEW.sort.d:-1};table(TBL.cols,TBL.rows,$('#detNote').textContent.split(' · ')[0])});
 $('#cObs').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(!b)return;VIEW.obsSel=VIEW.obsSel===b.dataset.oc?null:b.dataset.oc;render();if(VIEW.obsSel)$('#obsDetSec').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -1256,9 +1328,11 @@ $('#tVal').addEventListener('click',e=>{
 $('#tVal').addEventListener('change',e=>{const sel=e.target.closest('[data-st]');if(!sel)return;const tr=sel.closest('tr');const r=VROWS.find(x=>x.h===tr.dataset.h);if(r)STICKY.add(r.h);if(r){queueItem(r.sup,r.h,{d:'corr',st:sel.value});tr.querySelector('.stcell').innerHTML=stCell(r,valItem(r));askNov(r,tr)}});
 $('#tVal').addEventListener('input',e=>{const inp=e.target.closest('[data-nov]');if(!inp)return;const tr=inp.closest('tr');const r=VROWS.find(x=>x.h===tr.dataset.h);if(r)STICKY.add(r.h);if(r){queueItem(r.sup,r.h,{nov:inp.value.slice(0,500)},1200);inp.classList.toggle('req',needNov(r)&&!inp.value.trim())}});
 $('#tVal').addEventListener('focusout',e=>{const inp=e.target.closest('[data-nov]');if(!inp)return;const sl=slug($('#supSel').value);if(PEND[sl]){clearTimeout(TIMERS[sl]);flush(sl)}});
+$('#vBottom').addEventListener('click',e=>{const b=e.target.closest('[data-va="confmodal"]');if(b&&!b.disabled)openConf($('#supSel').value,false)});
 $('#vActions').addEventListener('click',e=>{
   const b=e.target.closest('[data-va]');if(!b||b.disabled)return;const sup=$('#supSel').value;const va=b.dataset.va;
-  if(va==='confall'){const it=(VALS[slug(sup)]||{}).items||{};VROWS.filter(r=>!(it[r.h]&&it[r.h].d)).forEach(r=>queueItem(r.sup,r.h,{d:'conf',st:r.stCampo},300));setTimeout(renderValid,50)}
+  if(va==='confall')openConf(sup,true);
+  else if(va==='confmodal')openConf(sup,false);
   else if(va==='send'||va==='sendok'){const miss=recordsAll().filter(r=>r.sup===sup&&needNov(r)&&!((valItem(r)||{}).nov||'').trim());
     if(miss.length){$('#sendBox').innerHTML=`<span class="small" style="color:var(--bad);font-weight:600">No puedes enviar: ${fn(miss.length)} promoción(es) no activa(s) sin novedad o causal.</span><button type="button" class="btn2" data-va="fillnov">Ingresar ahora</button>`;openNov(miss[0]);return}
     if(va==='sendok'){doSend(sup);return}
