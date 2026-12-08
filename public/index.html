@@ -135,6 +135,9 @@ h2{font-family:var(--display);font-size:17px;margin:0;color:var(--navy);letter-s
 .novc .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
 .novc .chips button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
 .novc .chips button.on{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+.novx{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}.novx:empty{display:none}
+.novx label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.novx input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;background:var(--bg);color:var(--ink);min-width:150px}
 .novc textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:var(--bg);color:var(--ink);box-sizing:border-box}
 .novc .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .vin.req{border-color:var(--bad)!important;background:var(--badbg)}
@@ -264,8 +267,10 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
 <div class="novm" id="novModal" hidden role="dialog" aria-modal="true" aria-labelledby="novT"><div class="novc">
   <h3 id="novT">Novedad obligatoria</h3>
   <div class="small" id="novSub"></div>
+  <div class="small" style="margin-top:10px;font-weight:700">Elige la causal</div>
   <div class="chips" id="novChips"></div>
-  <textarea id="novTxt" maxlength="500" placeholder="Describe la causal: qué pasó en el PDV y por qué no está activa…"></textarea>
+  <div id="novExtra" class="novx"></div>
+  <textarea id="novTxt" maxlength="400" placeholder="Detalle (opcional)…"></textarea>
   <div class="small" id="novErr" style="color:var(--bad);min-height:16px"></div>
   <div class="acts"><button type="button" class="btn2 ghost" id="novCancel">Cancelar</button><button type="button" class="btn2" id="novOk">Guardar novedad</button></div>
 </div></div>
@@ -429,6 +434,17 @@ function toISO(v){
 function pdvFmt(r){const p=norm((r.fmtPdv||'')+' '+(r.pdv||''));
   return /\bAKI\b/.test(p)?'AKI':/MAXI/.test(p)?'SUPERMAXI':/\bTIA\b/.test(p)?'TIA':/CORAL/.test(p)?'CORAL':/MSM|SANTA ?MARIA/.test(p)?'MSM':''}
 function fueraOK(r,fmts){if(!String(r.detalle||'').trim())return false;const f=pdvFmt(r);return !!f&&fmts.has(f)}
+// Observaciones de campo agrupadas con las mismas causales de las novedades de supervisores
+function novCat(e){const t=norm(e.obs||''),c=e.obsCat||'';if(!t&&!c)return c;
+  if(/^SIN NOVEDAD|^NINGUNA/.test(t))return 'Sin detalle';
+  if(c==='No codifica'||/CODIFIC|DESCONTINU|NO INGRESA/.test(t))return 'No codifica';
+  if(/AGOTAD|NO PRESENTE|SIN STOCK|NO HAY|NO EXISTE|NO HA LLEGADO|SIN MERCADERIA/.test(t)||/agotado/i.test(c))return 'Agotado';
+  if(/ESTUDIO/.test(t))return 'Estudio de mercado';
+  if(c==='Sin detalle')return c;
+  if(/^Descuento distinto|^Precio distinto/.test(c)||/^Se activó con otro/.test(c))return 'Se activó con otro % de descuento';
+  if(/^Vigencia/.test(c)||c==='Cambio de fecha'||/DESDE|QUINCENA|VALID|HASTA|FECHA/.test(t))return 'Cambio de fecha';
+  return 'Otra observación'}
+function normObs(D){(D.evals||[]).forEach(e=>{e.obsCat=novCat(e)});return D}
 function cleanFuera(D){const fm=new Set(D.base.map(b=>b.fmt));D.fuera=(D.fuera||[]).filter(r=>fueraOK(r,fm));return D}
 function fmtFromForm(form,fmtPdv){
   const m=norm(form).match(/MT\s+(.+?)\s+-/);let f=m?m[1]:'';
@@ -649,7 +665,7 @@ function execCharts(R,aF){
   $('#semLeg').innerHTML=metaLegend();
   // pareto de motivos
   const no=R.filter(r=>r.res==='NO').concat(OMIT);const mot=new Map();
-  no.forEach(r=>{const k=r.obsCat==='No codifica'?'No codifica':/agotado/i.test(r.obsCat||'')?'Agotado / no presente':r.obsCat&&r.obsCat!=='Sin detalle'?r.obsCat:'Sin motivo indicado';mot.set(k,(mot.get(k)||0)+1)});
+  no.forEach(r=>{const k=r.obsCat==='No codifica'?'No codifica':/agotado/i.test(r.obsCat||'')?'Agotado':r.obsCat&&r.obsCat!=='Sin detalle'?r.obsCat:'Sin motivo indicado';mot.set(k,(mot.get(k)||0)+1)});
   const P=[...mot].sort((a,b)=>b[1]-a[1]);const mxP=Math.max(1,...P.map(x=>x[1]));let cum=0;
   $('#cPar').innerHTML=P.length?P.map(([k,n])=>{cum+=n;return `<div class="par" title="${esc(k)}: ${n} de ${no.length} no activas"><span class="n">${esc(k)}</span><div class="btrack"><i style="width:${n/mxP*100}%;background:${k==='Sin motivo indicado'?'var(--gl)':k==='No codifica'?'var(--g1)':'var(--g2)'}"></i></div><span class="p" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap"><b>${n}</b> <span class="small">${Math.round(cum/no.length*100)}% acum.</span></span></div>`}).join(''):'<p class="small">Todas las promociones auditadas estaban activas. 🎉</p>';
   const top=P[0];$('#parNote').textContent=top?`${top[0]} explica ${Math.round(top[1]/no.length*100)}% de las ${no.length} promociones no activas.`:'';
@@ -769,7 +785,7 @@ function render(){
   const k=[
     {l:'% activación de promociones',v:fp(t.pa),s:`${fn(t.ok+t.obs)} de ${fn(t.n)} promociones del mandato`+(OMIT.length?` · ${fn(OMIT.length)} omitidas (No codifica / No presente)`:''),c:tone(t.pa),hero:1},
     {l:'Promociones no activas',v:fn(t.no),s:`${fp(pct(t.no,t.n))} de lo evaluado`,c:t.no?'bad':'',dr:'no'},
-    {l:'Activas con observación',v:fn(t.obs),s:'precio, % o vigencia distinta',dr:'obs'},
+    {l:'Activas con observación',v:fn(t.obs),s:'otro descuento o cambio de fecha',dr:'obs'},
     {l:'Descuento promedio activo',v:avgD==null?'—':(avgD*100).toFixed(1)+'%',s:`en ${fn(nD)} promociones activas con %`},
     {l:'Observaciones',v:fn(nObs),s:`en ${fn(R.filter(r=>r.obsAll).length)} promociones`,dr:'obsall'},
     {l:'No codifica',v:fn(codS),s:`SKU-formato en ${fn(new Set(codE.map(e=>e.pdvId)).size)} PDV`,c:codS?'bad':'',dr:'cod'},
@@ -793,7 +809,7 @@ function render(){
 function obsPanels(E){
   const o=E.filter(e=>e.obs&&e.obsCat!=='Sin detalle');const c=new Map();o.forEach(e=>c.set(e.obsCat,(c.get(e.obsCat)||0)+1));
   const mx=Math.max(1,...c.values());
-  $('#cObs').innerHTML=c.size?'<div class="bars">'+[...c].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="bar barbtn${VIEW.obsSel===k?' sel':''}" data-oc="${esc(k)}" title="Ver detalle de ${esc(k)}"><span class="n">${esc(k)}</span><div class="track"><i style="width:${n/mx*100}%;background:${k==='No codifica'?'var(--g1)':/^Vigencia/.test(k)?'var(--g3)':'var(--g2)'}"></i></div><span class="p">${n}</span></button>`).join('')+'</div>':'<p class="small">Sin observaciones con este filtro.</p>';
+  $('#cObs').innerHTML=c.size?'<div class="bars">'+[...c].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" class="bar barbtn${VIEW.obsSel===k?' sel':''}" data-oc="${esc(k)}" title="Ver detalle de ${esc(k)}"><span class="n">${esc(k)}</span><div class="track"><i style="width:${n/mx*100}%;background:${k==='No codifica'?'var(--g1)':k==='Cambio de fecha'?'var(--g3)':k==='Otra observación'?'var(--gl)':'var(--g2)'}"></i></div><span class="p">${n}</span></button>`).join('')+'</div>':'<p class="small">Sin observaciones con este filtro.</p>';
   obsDetail(o);
   const cod=E.filter(e=>e.obsCat==='No codifica');
   const fmts=[...new Set(cod.map(e=>e.fmt))].sort();
@@ -818,7 +834,7 @@ function drillRender(tblSel,L,cols){
 }
 const DCOL={cadena:['cadena','Cadena'],camp:['camp','Campaña'],sup:['sup','Supervisor'],fmt:['fmt','Formato'],cat:['cat','Categoría'],marca:['marca','Marca'],sku:['sku','Producto'],dcto:['dcto','Descuento',1,r=>typeof r.dcto==='number'?(r.dcto*100).toFixed(0)+'%':esc(r.dcto??'')],
   vig:['vig','Vigencia del mandato',0,r=>r.ini?`${dmy(r.ini)} al ${dmy(r.fin)}`:'—'],pdv:['pdv','PDV'],d:['d','Fecha visita',0,r=>dmy(r.d)],mer:['mer','Mercaderista'],res:['res','Respuesta',0,r=>resPill(r.res)],
-  motivo:['motivo','Motivo',0,r=>{const m=r.obsCat==='No codifica'?['No codifica','p-bad']:/agotado/i.test(r.obsCat||'')?['Agotado / no presente','p-warn']:r.obsCat&&r.obsCat!=='Sin detalle'?[r.obsCat,'p-mut']:['Sin motivo indicado','p-mut'];return `<span class="pill ${m[1]}">${esc(m[0])}</span>`}],
+  motivo:['motivo','Motivo',0,r=>{const m=r.obsCat==='No codifica'?['No codifica','p-bad']:/agotado/i.test(r.obsCat||'')?['Agotado','p-warn']:r.obsCat&&r.obsCat!=='Sin detalle'?[r.obsCat,'p-mut']:['Sin motivo indicado','p-mut'];return `<span class="pill ${m[1]}">${esc(m[0])}</span>`}],
   tipo:['obsCat','Tipo'],obs:['obs','Observación'],foto:['foto','Foto',0,r=>fotoCell(r.foto)]};
 function kpiDrill(E,R,CC){
   const k=VIEW.drill,sec=$('#kpiDetSec');if(!k){sec.hidden=true;return}
@@ -888,7 +904,7 @@ function insights(f,E,R,aF,aC,t){
     if(all.length)T.push({c:'',l:'Descuento promedio activo',v:(all.reduce((s,x)=>s+x,0)/all.length*100).toFixed(1)+'%',s:a[0]?`mayor en ${a[0][0]}`:'',
       tip:tipTable('Descuento promedio por categoría',a.map(x=>[x[0],`${(x[1]*100).toFixed(1)}% · ${x[2]}`]))});}
   // 7. no activas por motivo
-  {const no=R.filter(r=>r.res==='NO');if(no.length){const mot=new Map();no.forEach(r=>{const m=r.obsCat==='No codifica'?'No codifica':/agotado/i.test(r.obsCat||'')?'Agotado / no presente':r.obsCat&&r.obsCat!=='Sin detalle'?r.obsCat:'Sin motivo indicado';mot.set(m,(mot.get(m)||0)+1)});
+  {const no=R.filter(r=>r.res==='NO');if(no.length){const mot=new Map();no.forEach(r=>{const m=r.obsCat==='No codifica'?'No codifica':/agotado/i.test(r.obsCat||'')?'Agotado':r.obsCat&&r.obsCat!=='Sin detalle'?r.obsCat:'Sin motivo indicado';mot.set(m,(mot.get(m)||0)+1)});
     const top=[...mot].sort((a,b)=>b[1]-a[1]);
     T.push({c:'bad',l:'Promociones no activas',v:fn(no.length),s:`principal motivo: ${top[0][0]} (${top[0][1]})`,tip:tipTable('No activas por motivo',top.map(x=>[x[0],fn(x[1])]),(!fmtSel?'Por formato: '+agg(no,'fmt').sort((a,b)=>b.n-a.n).map(x=>`${x.k} ${x.n}`).join(' · '):'SKU: '+no.slice(0,6).map(r=>r.sku).join('; ')+(no.length>6?'…':'')))});}}
   // 8. no codifica
@@ -996,7 +1012,7 @@ async function loadPublished(){
 function useRaw(raw,isDraft){
   RAW=raw;DRAFT=!!isDraft;
   $('#nBase').textContent=(RAW.meta.base||'')+(RAW.meta.sheet?' · '+RAW.meta.sheet:'');$('#nAns').textContent=RAW.meta.ans||'';
-  DATA=cleanFuera(raw.v3?(applyTiaQ(raw.base,raw.evals),{base:raw.base,evals:raw.evals,fuera:raw.fuera,sinMatch:[],meta:{...raw.meta}}):build(RAW.base,RAW.ans,{...RAW.meta}));setupFilters();setupValid();subscribeVals();renderAll();
+  DATA=normObs(cleanFuera(raw.v3?(applyTiaQ(raw.base,raw.evals),{base:raw.base,evals:raw.evals,fuera:raw.fuera,sinMatch:[],meta:{...raw.meta}}):build(RAW.base,RAW.ans,{...RAW.meta})));setupFilters();setupValid();subscribeVals();renderAll();
 }
 function mesKey(){const m=DATA?DATA.meta:{};if(m.mesKey)return m.mesKey;const mes=norm(m.sheet||'').replace(/^BASE DE DATOS\s*-?\s*/,'')||'MES';const y=(String(m.base||'')+' '+String(m.ans||'')).match(/20\d\d/);return slug(mes+(y?'-'+y[0]:''))}
 const fdt=iso=>{if(!iso)return '';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})};
@@ -1196,28 +1212,46 @@ function stCell(r,v){
 let CONFSET=null;
 function openConf(sup,visOnly){const it=(VALS[slug(sup)]||{}).items||{};
   const src=visOnly?VROWS:recordsAll().filter(r=>r.sup===sup);const pend=src.filter(r=>!(it[r.h]&&it[r.h].d));
-  const no=pend.filter(r=>ST2RES[r.stCampo]==='NO'&&!((it[r.h]||{}).nov||'').trim()),ok=pend.filter(r=>!no.includes(r));
+  const no=pend.filter(r=>stNeeds(r.stCampo)&&!((it[r.h]||{}).nov||'').trim()),ok=pend.filter(r=>!no.includes(r));
   CONFSET=ok;
   $('#confSub').innerHTML=`Se confirmarán <b>${fn(ok.length)}</b> promociones pendientes de <b>${esc(sup)}</b> con el resultado de campo${visOnly?' (solo las visibles con el filtro actual)':''}.`+
-    (no.length?`<br><span style="color:var(--bad)"><b>${fn(no.length)}</b> no activa(s) quedan pendientes porque necesitan novedad o causal: valídalas una por una.</span>`:'');
+    (no.length?`<br><span style="color:var(--bad)"><b>${fn(no.length)}</b> no activa(s) o activa(s) con observación quedan pendientes porque necesitan su causal: valídalas una por una.</span>`:'');
   $('#confYes').disabled=!ok.length;$('#confModal').hidden=false;setTimeout(()=>$('#confNo').focus(),30)}
 $('#confNo').addEventListener('click',()=>{$('#confModal').hidden=true;CONFSET=null});
-$('#confYes').addEventListener('click',()=>{(CONFSET||[]).forEach(r=>{STICKY.add(r.h);queueItem(r.sup,r.h,{d:'conf',st:r.stCampo},300)});$('#confModal').hidden=true;CONFSET=null;setTimeout(renderValid,60)});
+$('#confYes').addEventListener('click',()=>{(CONFSET||[]).forEach(r=>{STICKY.add(r.h);const it0=valItem(r)||{};queueItem(r.sup,r.h,{d:'conf',st:r.stCampo,...(r.stCampo==='VALIDADO - NO CODIFICA'&&!(it0.nov||'').trim()?{nov:'No codifica'}:{})},300)});$('#confModal').hidden=true;CONFSET=null;setTimeout(renderValid,60)});
 // Novedad obligatoria cuando el status final del supervisor es no activa / no codifica
 function finalSt(r){const v=valItem(r)||{};return v.d==='corr'&&v.st?v.st:v.d==='conf'?r.stCampo:''}
-function needNov(r){const st=finalSt(r);return !!st&&ST2RES[st]==='NO'}
-const NOVCAUS=['No codifica en el PDV','Producto agotado / sin stock','Precio no cargado en sistema','Cadena no aplicó la promoción','Material POP no colocado','Otra causal'];
+function needNov(r){const st=finalSt(r);return !!st&&st!=='VALIDADO - NO CODIFICA'&&(ST2RES[st]==='NO'||ST2RES[st]==='OBS')}
+const stNeeds=st=>st!=='VALIDADO - NO CODIFICA'&&(ST2RES[st]==='NO'||ST2RES[st]==='OBS');
+const OTRA='Otra causal',CAUS_NO=['No codifica','Producto agotado / sin stock','Estudio de mercado','Precio no cargado en sistema','Cadena no aplicó la promoción','Material POP no colocado',OTRA],CAUS_OBS=['Se activó con otro % de descuento','Cambio de fecha','Estudio de mercado'];
+const C_PCT='Se activó con otro % de descuento',C_FEC='Cambio de fecha';
+const causOf=r=>ST2RES[finalSt(r)]==='OBS'?CAUS_OBS:CAUS_NO;
+let NOVCAUS=CAUS_NO,NOVSEL='';
 let NOVR=null,NOVPREV=null;
-function askNov(r,tr){if(!needNov(r))return;const v=valItem(r)||{};if((v.nov||'').trim())return;openNov(r)}
-function openNov(r){NOVR=r;const v=valItem(r)||{};NOVPREV={d:v.d||'',st:v.st||''};
+function askNov(r,tr){if(finalSt(r)==='VALIDADO - NO CODIFICA'&&!((valItem(r)||{}).nov||'').trim()){queueItem(r.sup,r.h,{nov:'No codifica'},300);const i=tr&&tr.querySelector('[data-nov]');if(i)i.value='No codifica';return}
+  if(!needNov(r))return;const v=valItem(r)||{};if((v.nov||'').trim())return;openNov(r)}
+function openNov(r){NOVR=r;NOVCAUS=causOf(r);const v=valItem(r)||{};NOVPREV={d:v.d||'',st:v.st||''};
   $('#novSub').innerHTML=`<b>${esc(r.sku)}</b> · ${esc(r.fmt)} · ${dmy(r.ini)} al ${dmy(r.fin)}<br>Status final: <b>${esc(finalSt(r).replace('VALIDADO - ',''))}</b>. Para guardar esta validación debes ingresar la novedad o causal.`;
-  $('#novChips').innerHTML=NOVCAUS.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  $('#novTxt').value=v.nov||'';$('#novErr').textContent='';$('#novModal').hidden=false;setTimeout(()=>$('#novTxt').focus(),30)}
+  const prev=String(v.nov||'');NOVSEL=NOVCAUS.find(c=>c!==OTRA&&(prev===c||prev.startsWith(c+' — ')))||(prev.trim()&&NOVCAUS.includes(OTRA)?OTRA:'');
+  $('#novChips').innerHTML=NOVCAUS.map(c=>`<button type="button" data-c="${esc(c)}" class="${c===NOVSEL?'on':''}">${esc(c)}</button>`).join('');
+  let rest=NOVSEL&&NOVSEL!==OTRA?prev.slice(NOVSEL.length).replace(/^ — /,''):prev,ex={};
+  if(NOVSEL===C_PCT){const m=rest.match(/^(\d+(?:[.,]\d+)?)%(?: — )?/);if(m){ex.pct=m[1];rest=rest.slice(m[0].length)}}
+  if(NOVSEL===C_FEC){const m=rest.match(/^del (\d{2})\/(\d{2})\/(\d{4}) al (\d{2})\/(\d{2})\/(\d{4})(?: — )?/);if(m){ex.ini=`${m[3]}-${m[2]}-${m[1]}`;ex.fin=`${m[6]}-${m[5]}-${m[4]}`;rest=rest.slice(m[0].length)}}
+  novExtra(ex);$('#novTxt').value=rest;$('#novErr').textContent='';$('#novModal').hidden=false;setTimeout(()=>$('#novChips button').focus(),30)}
+function novExtra(ex){ex=ex||{};const x=$('#novExtra');
+  x.innerHTML=NOVSEL===C_PCT?`<label>% de descuento en percha<input id="novPct" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Ej. 45" value="${esc(ex.pct||'')}"></label>`
+   :NOVSEL===C_FEC?`<label>Fecha inicio en percha<input id="novIni" type="date" value="${ex.ini||''}"></label><label>Fecha fin en percha<input id="novFin" type="date" value="${ex.fin||''}"></label>`:'';
+  $('#novTxt').placeholder=NOVSEL===OTRA?'Escribe la causal (obligatorio)…':'Detalle (opcional)…'}
 function closeNov(){$('#novModal').hidden=true;NOVR=null;renderValid()}
-$('#novChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('#novChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const t=$('#novTxt');const c=b.dataset.c;if(!t.value.trim()||NOVCAUS.some(k=>t.value.startsWith(k)))t.value=c+(c==='Otra causal'?': ':' — ');t.focus()});
-$('#novOk').addEventListener('click',()=>{const t=$('#novTxt').value.trim();
-  if(t.length<8||/^Otra causal[:\s—]*$/.test(t)){$('#novErr').textContent='Escribe la novedad o causal (mínimo 8 caracteres).';return}
-  const r=NOVR;queueItem(r.sup,r.h,{nov:t.slice(0,500)},200);closeNov()});
+$('#novChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;NOVSEL=b.dataset.c;$('#novChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#novErr').textContent='';novExtra();const f=$('#novPct')||$('#novIni');if(f)f.focus();else if(NOVSEL===OTRA)$('#novTxt').focus()});
+$('#novOk').addEventListener('click',()=>{if(!NOVSEL){$('#novErr').textContent='Elige la causal: '+NOVCAUS.join(', ')+'.';return}
+  const d=$('#novTxt').value.trim();if(NOVSEL===OTRA&&d.length<4){$('#novErr').textContent='Con "Otra causal" escribe cuál es la causal.';$('#novTxt').focus();return}
+  let ex='';
+  if(NOVSEL===C_PCT){const v=parseFloat(String(($('#novPct')||{}).value||'').replace(',','.'));if(!(v>0&&v<=100)){$('#novErr').textContent='Ingresa el % de descuento que tiene en percha.';$('#novPct').focus();return}ex=' — '+(+v.toFixed(1))+'%'}
+  if(NOVSEL===C_FEC){const a=$('#novIni').value,b=$('#novFin').value;if(!a||!b){$('#novErr').textContent='Ingresa la fecha de inicio y la fecha de fin en percha.';(a?$('#novFin'):$('#novIni')).focus();return}
+    if(b<a){$('#novErr').textContent='La fecha fin no puede ser anterior a la fecha inicio.';$('#novFin').focus();return}ex=` — del ${dmy(a)} al ${dmy(b)}`}
+  const r=NOVR;queueItem(r.sup,r.h,{nov:(NOVSEL===OTRA?d:NOVSEL+ex+(d?' — '+d:'')).slice(0,500)},200);closeNov()});
+$('#novExtra').addEventListener('input',()=>{$('#novErr').textContent=''});
 $('#novCancel').addEventListener('click',()=>{const r=NOVR;if(r){queueItem(r.sup,r.h,{d:'',st:''},200)}closeNov()});
 function vRowHtml(r,lk){
   const v=valItem(r)||{};const dis=(lk||!canW())?' disabled':'';
@@ -1229,7 +1263,7 @@ function vRowHtml(r,lk){
     <td>${r.foto?fotoCell(r.foto):r.sin?'<span class="small">—</span>':'<span class="small">Sin foto · política de la cadena</span>'}</td>
     <td><div class="seg" role="group" aria-label="Validación"><button type="button" class="c${v.d==='conf'?' on':''}" data-d="conf"${dis}>✓ Confirmo</button><button type="button" class="x${v.d==='corr'?' on':''}" data-d="corr"${dis}>✎ Corrijo</button></div>
       <div class="vsel"${v.d==='corr'?'':' hidden'}><select class="vin" data-st aria-label="Status correcto"${dis}>${opts}</select></div></td>
-    <td><input class="vin${needNov(r)&&!(v.nov||'').trim()?' req':''}" data-nov value="${esc(v.nov||'')}" placeholder="${needNov(r)?'Obligatorio: causal de no activación…':'Escribe la novedad…'}" aria-label="Novedad"${dis}></td></tr>`;
+    <td><input class="vin${needNov(r)&&!(v.nov||'').trim()?' req':''}" data-nov value="${esc(v.nov||'')}" placeholder="${needNov(r)?'Obligatorio: '+causOf(r).join(' / ')+'…':'Escribe la novedad…'}" aria-label="Novedad"${dis}></td></tr>`;
 }
 function onValsChanged(){
   // mientras el supervisor edita una fila, no se redibuja la tabla (solo los contadores)
@@ -1334,7 +1368,7 @@ $('#vActions').addEventListener('click',e=>{
   if(va==='confall')openConf(sup,true);
   else if(va==='confmodal')openConf(sup,false);
   else if(va==='send'||va==='sendok'){const miss=recordsAll().filter(r=>r.sup===sup&&needNov(r)&&!((valItem(r)||{}).nov||'').trim());
-    if(miss.length){$('#sendBox').innerHTML=`<span class="small" style="color:var(--bad);font-weight:600">No puedes enviar: ${fn(miss.length)} promoción(es) no activa(s) sin novedad o causal.</span><button type="button" class="btn2" data-va="fillnov">Ingresar ahora</button>`;openNov(miss[0]);return}
+    if(miss.length){$('#sendBox').innerHTML=`<span class="small" style="color:var(--bad);font-weight:600">No puedes enviar: ${fn(miss.length)} promoción(es) no activa(s) o con observación sin causal.</span><button type="button" class="btn2" data-va="fillnov">Ingresar ahora</button>`;openNov(miss[0]);return}
     if(va==='sendok'){doSend(sup);return}
     const all=recordsAll().filter(r=>r.sup===sup);const it=(VALS[slug(sup)]||{}).items||{};const pend=all.filter(r=>!(it[r.h]&&it[r.h].d)).length;
     if(pend){$('#sendBox').innerHTML=`<span class="small">Quedan ${fn(pend)} sin validar; se enviarán con el resultado de campo.</span><button type="button" class="btn2" data-va="sendok">Enviar igual</button><button type="button" class="btn2 ghost" data-va="cancel">Seguir validando</button>`}
