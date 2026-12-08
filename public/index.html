@@ -317,14 +317,14 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
 
   <div class="filters">
     <div class="f" id="mesBox" hidden><label for="fMes">Mes</label><select id="fMes"></select><span class="confirm" id="mesDelBox" hidden style="margin-top:4px"><button type="button" class="btn2 ghost" id="bMesDel" style="padding:3px 8px;font-size:11.5px">Eliminar este mes</button></span></div>
+    <div class="f"><label for="fReg">Región</label><select id="fReg"></select></div>
     <div class="f"><label for="fCad">Cadena</label><select id="fCad"></select></div>
     <div class="f"><label for="fFmt">Formato</label><select id="fFmt"></select></div>
-    <div class="f" style="min-width:185px"><label for="fIni" style="white-space:nowrap">Fecha de implementación</label><select id="fIni"></select></div>
-    <div class="f" style="flex:1 1 240px"><label for="fSku">SKU promocional</label><select id="fSku"></select></div>
+    <div class="f"><label for="fCamp">Campaña</label><select id="fCamp"></select></div>
     <div class="f"><label for="fCat">Categoría</label><select id="fCat"></select></div>
     <div class="f"><label for="fMarca">Marca</label><select id="fMarca"></select></div>
-    <div class="f"><label for="fCamp">Campaña</label><select id="fCamp"></select></div>
-    <div class="f"><label for="fReg">Regional</label><select id="fReg"></select></div>
+    <div class="f" style="flex:1 1 240px"><label for="fSku">SKU promocional</label><select id="fSku"></select></div>
+    <div class="f" style="min-width:185px"><label for="fIni" style="white-space:nowrap">Fecha de implementación</label><select id="fIni"></select></div>
     <select id="fMer" hidden aria-hidden="true"></select>
     <input type="checkbox" id="fVig" checked hidden>
     <button type="button" class="btn2 ghost" id="bClearF" style="flex:0 0 auto;align-self:flex-end" title="Quita todos los filtros del informe">✕ Borrar filtros</button>
@@ -827,24 +827,24 @@ function obsPanels(E){
 }
 function fotoCell(u){
   if(!u)return `<span class="pill p-mut" title="La cadena no permite tomar fotos en percha">Sin foto · ${FOTO_JUST}</span>`;
-  return `<div class="thumb"><img src="${esc(u)}" loading="lazy" alt="Foto en percha" data-lb="${esc(u)}" onerror="this.style.display='none'"><a href="${esc(u)}" target="_blank" rel="noopener">Ver grande ↗</a></div>`;
+  return `<div class="thumb"><img src="${esc(u)}" loading="lazy" alt="Foto en percha" data-lb="${esc(u)}" onerror="this.style.display='none'" title="Clic para ampliar"></div>`;
 }
 function drillRender(tblSel,L,cols){
-  $(tblSel).innerHTML=L.length?`<thead><tr>${cols.map(c=>`<th class="${c[2]?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?'num':''}" style="${['vig','d'].includes(c[0])?'white-space:nowrap':''}">${c[3]?c[3](r):esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`:'<tbody><tr><td class="small">Sin casos con este filtro.</td></tr></tbody>';
+  $(tblSel).innerHTML=L.length?`<thead><tr>${cols.map(c=>`<th class="${c[2]?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?'num':''}" style="${['vig','d','ini','fin'].includes(c[0])?'white-space:nowrap':''}">${c[3]?c[3](r):esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`:'<tbody><tr><td class="small">Sin casos con este filtro.</td></tr></tbody>';
 }
 const DCOL={cadena:['cadena','Cadena'],camp:['camp','Campaña'],sup:['sup','Supervisor'],fmt:['fmt','Formato'],cat:['cat','Categoría'],marca:['marca','Marca'],sku:['sku','Producto'],dcto:['dcto','Descuento',1,r=>typeof r.dcto==='number'?(r.dcto*100).toFixed(0)+'%':esc(r.dcto??'')],
-  vig:['vig','Vigencia del mandato',0,r=>r.ini?`${dmy(r.ini)} al ${dmy(r.fin)}`:'—'],pdv:['pdv','PDV'],d:['d','Fecha visita',0,r=>dmy(r.d)],mer:['mer','Mercaderista'],res:['res','Respuesta',0,r=>resPill(r.res)],
+  ini:['ini','Fecha inicio',0,r=>dmy(r.ini)||'—'],fin:['fin','Fecha fin',0,r=>dmy(r.fin)||'—'],vig:['vig','Vigencia del mandato',0,r=>r.ini?`${dmy(r.ini)} al ${dmy(r.fin)}`:'—'],pdv:['pdv','PDV'],d:['d','Fecha visita',0,r=>dmy(r.d)],mer:['mer','Mercaderista'],res:['res','Respuesta',0,r=>resPill(r.res)],
   motivo:['motivo','Motivo',0,r=>{const m=r.obsCat==='No codifica'?['No codifica','p-bad']:/agotado/i.test(r.obsCat||'')?['Agotado','p-warn']:r.obsCat&&r.obsCat!=='Sin detalle'?[r.obsCat,'p-mut']:['Sin motivo indicado','p-mut'];return `<span class="pill ${m[1]}">${esc(m[0])}</span>`}],
   tipo:['obsCat','Tipo'],obs:['obs','Observación'],foto:['foto','Foto',0,r=>fotoCell(r.foto)]};
 function kpiDrill(E,R,CC){
   const k=VIEW.drill,sec=$('#kpiDetSec');if(!k){sec.hidden=true;return}
   const srt=L=>L.sort((a,b)=>(a.fmt+a.cat+a.sku)<(b.fmt+b.cat+b.sku)?-1:1);
   let L,cols,title;const C=DCOL;
-  if(k==='sin'){L=srt((CC||[]).filter(r=>r.st===SINING));cols=[C.cadena,C.fmt,C.camp,C.cat,C.marca,C.sku,C.dcto,C.vig,C.sup];title=`Activas según mandato · sin ingreso en encuesta · ${L.length} promoción(es)`}
-  else if(k==='no'){L=srt(R.filter(r=>r.res==='NO'));cols=[C.fmt,C.cat,C.marca,C.sku,C.dcto,C.vig,C.pdv,C.d,C.motivo,C.obs];title=`Promociones no activas · ${L.length} SKU-promoción`}
-  else if(k==='obs'){L=srt(R.filter(r=>r.res==='OBS'));cols=[C.fmt,C.cat,C.sku,C.dcto,C.vig,C.pdv,C.d,C.tipo,C.obs,C.foto];title=`Activas con observación · ${L.length}`}
-  else if(k==='obsall'){L=srt(E.filter(e=>e.obs&&e.obsCat!=='Sin detalle'));cols=[C.fmt,C.sku,C.vig,C.pdv,C.d,C.res,C.tipo,C.obs,C.foto];title=`Observaciones de campo · ${L.length}`}
-  else {L=srt(E.filter(e=>e.obsCat==='No codifica'));cols=[C.fmt,C.cat,C.marca,C.sku,C.dcto,C.vig,C.pdv,C.d,C.res,C.obs];title=`SKUs que no codifican · ${L.length} caso(s)`}
+  if(k==='sin'){L=srt((CC||[]).filter(r=>r.st===SINING));cols=[C.cadena,C.fmt,C.camp,C.cat,C.marca,C.sku,C.dcto,C.ini,C.fin,C.sup];title=`Activas según mandato · sin ingreso en encuesta · ${L.length} promoción(es)`}
+  else if(k==='no'){L=srt(R.filter(r=>r.res==='NO'));cols=[C.fmt,C.cat,C.marca,C.sku,C.dcto,C.ini,C.fin,C.motivo,C.obs];title=`Promociones no activas · ${L.length} SKU-promoción`}
+  else if(k==='obs'){L=srt(R.filter(r=>r.res==='OBS'));cols=[C.fmt,C.cat,C.sku,C.dcto,C.ini,C.fin,C.tipo,C.obs,C.foto];title=`Activas con observación · ${L.length}`}
+  else if(k==='obsall'){L=srt(E.filter(e=>e.obs&&e.obsCat!=='Sin detalle'));cols=[C.fmt,C.sku,C.ini,C.fin,C.res,C.tipo,C.obs,C.foto];title=`Observaciones de campo · ${L.length}`}
+  else {L=srt(E.filter(e=>e.obsCat==='No codifica'));cols=[C.fmt,C.cat,C.marca,C.sku,C.dcto,C.ini,C.fin,C.res,C.obs];title=`SKUs que no codifican · ${L.length} caso(s)`}
   sec.hidden=false;$('#kpiDetTitle').textContent=title;drillRender('#tKpiDet',L,cols);
 }
 function obsDetail(o){
@@ -852,8 +852,8 @@ function obsDetail(o){
   if(!k){sec.hidden=true;return}
   const L=o.filter(e=>e.obsCat===k).sort((a,b)=>(a.fmt+a.sku+a.d)<(b.fmt+b.sku+b.d)?-1:1);
   sec.hidden=false;$('#obsDetTitle').textContent=`${k} · ${L.length} caso(s) en ${new Set(L.map(e=>e.fmt+'|'+e.sku)).size} producto(s)`;
-  const cols=[['fmt','Formato'],['sku','Producto'],['dcto','Descuento',1,r=>r.dcto===''||r.dcto==null?'':(typeof r.dcto==='number'?(r.dcto*100).toFixed(0)+'%':esc(r.dcto))],['vig','Vigencia del mandato',0,r=>r.ini?`${dmy(r.ini)} al ${dmy(r.fin)}`:'—'],['pdv','PDV'],['d','Fecha de visita',0,r=>dmy(r.d)],['res','Respuesta',0,r=>resPill(r.res)],['obs','Observación'],['foto','Foto',0,r=>fotoCell(r.foto)]];
-  $('#tObsDet').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c[2]?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?'num':''}" style="${c[0]==='vig'||c[0]==='d'?'white-space:nowrap':''}">${c[3]?c[3](r):esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const cols=[['fmt','Formato'],['sku','Producto'],['dcto','Descuento',1,r=>r.dcto===''||r.dcto==null?'':(typeof r.dcto==='number'?(r.dcto*100).toFixed(0)+'%':esc(r.dcto))],['ini','Fecha inicio',0,r=>dmy(r.ini)||'—'],['fin','Fecha fin',0,r=>dmy(r.fin)||'—'],['res','Respuesta',0,r=>resPill(r.res)],['obs','Observación'],['foto','Foto',0,r=>fotoCell(r.foto)]];
+  $('#tObsDet').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c[2]?'num':''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]?'num':''}" style="${['vig','d','ini','fin'].includes(c[0])?'white-space:nowrap':''}">${c[3]?c[3](r):esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 function obsRegTable(C){
   const rows=C.filter(r=>r.obsAll);
