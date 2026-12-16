@@ -122,12 +122,27 @@ h2{font-family:var(--display);font-size:17px;margin:0;color:var(--navy);letter-s
 @media (max-width:1000px){.exec{grid-template-columns:1fr}}
 .trtip{position:fixed;z-index:65;max-width:420px;max-height:60vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--sky);border-radius:10px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,32,96,.22);font-size:12px;pointer-events:none}
 .trtip[hidden]{display:none}
+.trtip.pin{pointer-events:auto;max-height:70vh;border-width:2px}
+.trtip .tx{float:right;position:sticky;top:0;background:var(--surface);border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted);line-height:1;padding:0 0 4px 8px}
+.trtip .hint{color:var(--muted);font-size:11px;margin-top:2px}
 .trtip .tt{font-weight:800;font-family:var(--display);color:var(--navy);margin-bottom:4px}
 .trtip .gh{display:flex;align-items:center;gap:6px;font-weight:700;margin:8px 0 3px;padding-top:6px;border-top:1px solid var(--line)}
 .trtip .gh i{width:10px;height:10px;border-radius:2px;background:var(--b);flex:none}
 .trtip .gh span{margin-left:auto;font-weight:600;color:var(--muted)}
 .trtip ul{margin:0;padding-left:16px}.trtip li{margin:1px 0}.trtip li.no{color:var(--bad)}
 #cTrend g[data-ti]{cursor:pointer}#cTrend g[data-ti]:hover rect{opacity:.85}
+.ddb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;padding:7px 10px;cursor:pointer;text-align:left;min-height:36px;box-sizing:border-box}
+.ddb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddp{position:absolute;z-index:40;top:100%;left:0;margin-top:4px;width:260px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,32,96,.18);padding:10px}
+.ddtree{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 4px;font-size:14px}
+.ddtree .n{display:flex;align-items:center;gap:6px;padding:2px 0;white-space:nowrap}
+.ddtree .ex{width:18px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0;flex:none}
+.ddtree .sp{width:18px;flex:none}
+.ddtree input{width:16px;height:16px;margin:0;accent-color:var(--navy);flex:none}
+.ddtree .l1{padding-left:18px}.ddtree .l2{padding-left:38px}.ddtree .l3{padding-left:58px}
+.f .ddtree label{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:400;margin:0}
+.f .ddtree b{font-weight:600}
+.ddacts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .novm{position:fixed;inset:0;z-index:70;background:rgba(0,18,64,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .novm[hidden]{display:none}
 .novc{background:var(--surface);color:var(--ink);border-radius:12px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:5px solid var(--bad)}
@@ -324,7 +339,10 @@ footer{margin-top:28px;font-size:11.5px;color:var(--muted)}
     <div class="f"><label for="fCat">Categoría</label><select id="fCat"></select></div>
     <div class="f"><label for="fMarca">Marca</label><select id="fMarca"></select></div>
     <div class="f" style="flex:1 1 240px"><label for="fSku">SKU promocional</label><select id="fSku"></select></div>
-    <div class="f" style="min-width:185px"><label for="fIni" style="white-space:nowrap">Fecha de implementación</label><select id="fIni"></select></div>
+    <div class="f" style="min-width:210px;position:relative"><label for="fIniBtn" style="white-space:nowrap">Fecha de implementación</label><input type="hidden" id="fIni" value="">
+      <button type="button" class="ddb" id="fIniBtn" aria-haspopup="true" aria-expanded="false"><span id="fIniLbl">Todas</span><span aria-hidden="true">▾</span></button>
+      <div class="ddp" id="fIniPop" hidden role="dialog" aria-label="Filtrar fecha de implementación"><div class="ddtree" id="fIniTree"></div>
+        <div class="ddacts"><button type="button" class="btn2" id="fIniOk">Aceptar</button><button type="button" class="btn2 ghost" id="fIniCancel">Cancelar</button></div></div></div>
     <select id="fMer" hidden aria-hidden="true"></select>
     <input type="checkbox" id="fVig" checked hidden>
     <button type="button" class="btn2 ghost" id="bClearF" style="flex:0 0 auto;align-self:flex-end" title="Quita todos los filtros del informe">✕ Borrar filtros</button>
@@ -550,6 +568,19 @@ function build(baseRows,ans,meta){
 }
 
 /* ---------- filtros ---------- */
+let INIDATES=[],INISEL=new Set(),INIOPEN=null;
+const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function iniLabel(){const v=$('#fIni').value,L=$('#fIniLbl');if(!L)return;if(!v){L.textContent='Todas';return}const a=v.split(',');L.textContent=a.length<=2?a.map(d=>`${d.slice(8,10)}/${d.slice(5,7)}`).join(', '):`${a.length} fechas`}
+function alertIni(){const t=$('#fIniTree');t.style.borderColor='var(--bad)';setTimeout(()=>t.style.borderColor='',900)}
+function iniTree(){const st=ds=>{const n=ds.filter(d=>INISEL.has(d)).length;return n===0?'':n===ds.length?'checked':'ind'};
+  const box=(k,ds)=>{const s2=st(ds);return `<input type="checkbox" data-k="${k}" ${s2==='checked'?'checked':''} ${s2==='ind'?'data-ind="1"':''}>`};
+  const Y=[...new Set(INIDATES.map(d=>d.slice(0,4)))];let h=`<label class="n">${box('*',INIDATES)}<b>(Seleccionar todo)</b></label>`;
+  Y.forEach(y=>{const dy=INIDATES.filter(d=>d.startsWith(y));const oy=INIOPEN.has(y);
+    h+=`<div class="n l1"><button type="button" class="ex" data-ex="${y}" aria-label="${oy?'Contraer':'Expandir'} ${y}">${oy?'▾':'▸'}</button><label class="n">${box(y,dy)}${y}</label></div>`;
+    if(!oy)return;[...new Set(dy.map(d=>d.slice(0,7)))].forEach(m=>{const dm=dy.filter(d=>d.startsWith(m)),om=INIOPEN.has(m);
+      h+=`<div class="n l2"><button type="button" class="ex" data-ex="${m}" aria-label="${om?'Contraer':'Expandir'} ${MESL[+m.slice(5,7)-1]}">${om?'▾':'▸'}</button><label class="n">${box(m,dm)}${MESL[+m.slice(5,7)-1]}</label></div>`;
+      if(om)dm.forEach(d=>{h+=`<div class="n l3"><span class="sp"></span><label class="n">${box(d,[d])}${d.slice(8,10)}</label></div>`})})});
+  const t=$('#fIniTree');const sc=t.scrollTop;t.innerHTML=h;t.scrollTop=sc;t.querySelectorAll('input[data-ind]').forEach(i=>i.indeterminate=true)}
 const FIL=['fFmt','fCad','fIni','fSku','fCat','fMarca','fCamp','fReg','fMer'];
 function fillSelect(id,vals,label){const s=$('#'+id),cur=s.value;s.innerHTML='<option value="">Todos</option>'+[...vals].filter(Boolean).sort().map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}
 function setupFilters(){
@@ -557,7 +588,7 @@ function setupFilters(){
   fillSelect('fFmt',new Set(B.map(b=>b.fmt).concat(E.map(e=>e.fmt))));
   fillSelect('fCat',new Set(B.map(b=>b.cat)));fillSelect('fMarca',new Set(B.map(b=>b.marca)));
   fillSelect('fCad',new Set(B.map(b=>b.cadena)));fillSelect('fSku',new Set(B.map(b=>b.sku)));
-  {const s=$('#fIni'),cur=s.value;s.innerHTML='<option value="">Todas</option>'+[...new Set(B.map(b=>b.ini).filter(Boolean))].sort().map(v=>`<option value="${v}"${v===cur?' selected':''}>${dmy(v)}</option>`).join('')}fillSelect('fCamp',new Set(B.map(b=>b.camp)));fillSelect('fReg',new Set(E.map(e=>e.reg)));fillSelect('fMer',new Set(E.map(e=>e.mer)));
+  INIDATES=[...new Set(B.map(b=>b.ini).filter(Boolean))].sort();{const h=$('#fIni');if(h.value){const keep=h.value.split(',').filter(v=>INIDATES.includes(v));h.value=keep.length===INIDATES.length?'':keep.join(',')}iniLabel()}fillSelect('fCamp',new Set(B.map(b=>b.camp)));fillSelect('fReg',new Set(E.map(e=>e.reg)));fillSelect('fMer',new Set(E.map(e=>e.mer)));
 }
 function F(){const o={};FIL.forEach(i=>o[i]=$('#'+i).value);o.vig=$('#fVig').checked;o.final=$('#fFinal').checked;o.omit=$('#fOmit').checked;return o}
 // Si una promoción no tiene ninguna visita dentro de su vigencia, se usan sus respuestas del Answer igual.
@@ -566,8 +597,8 @@ function computeFB(){if(FBDATA===DATA)return;FBDATA=DATA;const kv=new Set(),keyO
   DATA.evals.forEach(e=>{if(e.bi>=0&&e.mom==='VIGENTE')kv.add(keyOf.get(e.bi))});
   FB=new Set(DATA.base.filter(b=>!kv.has(keyOf.get(b.i))).map(b=>b.i))}
 function useEval(e){computeFB();return e.mom==='VIGENTE'||(e.bi>=0&&FB.has(e.bi))}
-function filtBase(f){return DATA.base.filter(b=>(!f.fIni||b.ini===f.fIni)&&(!f.fSku||b.sku===f.fSku)&&(!f.fFmt||b.fmt===f.fFmt)&&(!f.fCad||b.cadena===f.fCad)&&(!f.fCat||b.cat===f.fCat)&&(!f.fMarca||b.marca===f.fMarca)&&(!f.fCamp||b.camp===f.fCamp))}
-function filtEvals(f,ignoreVig){return DATA.evals.filter(e=>(!f.fIni||(e.bi>=0&&(DATA.base[e.bi]||{}).ini===f.fIni))&&(!f.fSku||(e.bi>=0&&(DATA.base[e.bi]||{}).sku===f.fSku))&&(!f.fFmt||e.fmt===f.fFmt)&&(!f.fCad||(e.bi>=0&&(DATA.base[e.bi]||{}).cadena===f.fCad))&&(!f.fCat||e.cat===f.fCat)&&(!f.fMarca||e.marca===f.fMarca)&&(!f.fCamp||e.camp===f.fCamp)&&(!f.fReg||e.reg===f.fReg)&&(!f.fMer||e.mer===f.fMer)&&(ignoreVig||!f.vig||useEval(e)))}
+function filtBase(f){return DATA.base.filter(b=>(!f.fIni||f.fIni.split(',').includes(b.ini))&&(!f.fSku||b.sku===f.fSku)&&(!f.fFmt||b.fmt===f.fFmt)&&(!f.fCad||b.cadena===f.fCad)&&(!f.fCat||b.cat===f.fCat)&&(!f.fMarca||b.marca===f.fMarca)&&(!f.fCamp||b.camp===f.fCamp))}
+function filtEvals(f,ignoreVig){return DATA.evals.filter(e=>(!f.fIni||(e.bi>=0&&f.fIni.split(',').includes((DATA.base[e.bi]||{}).ini)))&&(!f.fSku||(e.bi>=0&&(DATA.base[e.bi]||{}).sku===f.fSku))&&(!f.fFmt||e.fmt===f.fFmt)&&(!f.fCad||(e.bi>=0&&(DATA.base[e.bi]||{}).cadena===f.fCad))&&(!f.fCat||e.cat===f.fCat)&&(!f.fMarca||e.marca===f.fMarca)&&(!f.fCamp||e.camp===f.fCamp)&&(!f.fReg||e.reg===f.fReg)&&(!f.fMer||e.mer===f.fMer)&&(ignoreVig||!f.vig||useEval(e)))}
 
 /* ---------- agregaciones ---------- */
 function agg(list,key){
@@ -707,12 +738,15 @@ function bars(el,rows,label){
   rows.sort((a,b)=>(b.pa??0)-(a.pa??0));
   $(el).innerHTML=rows.length?rows.map(a=>`<div class="bar"><span class="n" title="${esc(a.k)}">${esc(label?label(a):a.k)}</span><div class="track" title="${a.ok} activas · ${a.obs} con obs. · ${a.no} no activas"><i class="i-ok" style="width:${a.ok/a.n*100}%"></i><i class="i-obs" style="width:${a.obs/a.n*100}%"></i><i class="i-no" style="width:${a.no/a.n*100}%"></i></div><span class="p">${fp(a.pa)}</span></div>`).join(''):'<p class="small">Sin evaluaciones con este filtro.</p>';
 }
-let TRD=[];
+let TRD=[],TIPPIN=false;
+const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],SEMC=['dom','lun','mar','mié','jue','vie','sáb'];
+const dMes=iso=>iso?`${iso.slice(8,10)} ${MESC[+iso.slice(5,7)-1]}`:'—';
+const dSem=iso=>iso?SEMC[new Date(iso+'T12:00:00').getDay()]:'';
 // barra con esquinas superiores redondeadas y base plana
 function rbar(x,y,w,h){h=Math.max(0,h);if(!h)return '';const r=Math.min(6,w/2,h);return `M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`}
-function trTipHtml(d){const g=new Map();d.rows.forEach(r=>{const k=(r.cadena||'—')+' · '+r.fmt;if(!g.has(k))g.set(k,{fmt:r.fmt,L:[]});g.get(k).L.push(r)});
-  const act=d.ok+d.obs,MAX=12;
-  return `<div class="tt">Implementación ${dmy(d.ini)}</div><div class="small">Termina: ${esc(d.fins)}<br>${fn(act)} de ${fn(d.n)} activas · ${fp(d.pa)}</div>`+
+function trTipHtml(d,pin){const g=new Map();d.rows.forEach(r=>{const k=(r.cadena||'—')+' · '+r.fmt;if(!g.has(k))g.set(k,{fmt:r.fmt,L:[]});g.get(k).L.push(r)});
+  const act=d.ok+d.obs,MAX=pin?1e9:12;
+  return (pin?'<button type="button" class="tx" data-tipx aria-label="Cerrar">✕</button>':'')+`<div class="tt">Implementación ${dSem(d.ini)} ${dMes(d.ini)} ${d.ini.slice(0,4)}</div>${pin?'':'<div class="hint">Clic en la barra para fijar y ver todos los SKU</div>'}<div class="small">Termina: ${esc(d.fins)}<br>${fn(act)} de ${fn(d.n)} activas · ${fp(d.pa)}</div>`+
    [...g].sort((x,y)=>y[1].L.length-x[1].L.length).map(([k,o])=>{const L=o.L.sort((p,q)=>(p.res==='NO'?0:1)-(q.res==='NO'?0:1)||(p.sku<q.sku?-1:1));const a2=L.filter(r=>r.res!=='NO').length;const fb=fmtBrand(o.fmt);
      return `<div class="gh" style="--b:${fb.b}"><i></i>${esc(k)}<span>${a2}/${L.length} activas</span></div><ul>${L.slice(0,MAX).map(r=>`<li class="${r.res==='NO'?'no':''}">${esc(r.sku)}${typeof r.dcto==='number'?' · '+(r.dcto*100).toFixed(0)+'%':''}${r.res==='NO'?' — no activa':''}</li>`).join('')}${L.length>MAX?`<li class="small">y ${L.length-MAX} SKU más…</li>`:''}</ul>`}).join('')}
 function placeTip(t,e){const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);t.style.left=x+'px';t.style.top=y+'px'}
@@ -733,15 +767,15 @@ function trend(E){
     return `<g data-ti="${i}"><rect x="${cx-slot/2}" y="${T}" width="${slot}" height="${ih}" fill="transparent"/>
       <path d="${rbar(x1,y(d.n),bw,y(0)-y(d.n))}" fill="${C1}"/><path d="${rbar(x2,y(act),bw,y(0)-y(act))}" fill="${C2}"/>
       <text x="${x1+bw/2}" y="${y(d.n)-6}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">${d.n}</text>${act?`<text x="${x2+bw/2}" y="${y(act)-6}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">${act}</text>`:''}
-      <text x="${cx}" y="${H-Bm+20}" text-anchor="middle" style="font-size:12px">${dmy(d.ini)}</text></g>`}).join('');
+      <text x="${cx}" y="${H-Bm+18}" text-anchor="middle" style="font-size:13px;font-weight:700">${dMes(d.ini)}</text><text x="${cx}" y="${H-Bm+32}" text-anchor="middle" style="font-size:11px" opacity=".65">${dSem(d.ini)}</text></g>`}).join('');
   const tags=a.map((d,i)=>{const lab=`${(d.pa*100).toFixed(2)}%`,lw=lab.length*7.4+12,cx=pts[i][0],lx=Math.min(W-R-lw,cx+6),ly=Math.max(2,pts[i][1]-26);
     return `<circle cx="${cx}" cy="${pts[i][1]}" r="4" fill="${CL}" stroke="var(--surface)" stroke-width="2"/><rect x="${lx}" y="${ly}" width="${lw}" height="20" rx="10" fill="#002060"/><text x="${lx+lw/2}" y="${ly+14}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">${lab}</text>`}).join('');
-  TRD=a;{const t=$('#trTip');if(t){t.dataset.i='';t.hidden=true}}
+  TRD=a;{const t=$('#trTip');if(t){t.dataset.i='';t.hidden=true;t.classList.remove('pin')}TIPPIN=false}
   $('#cTrend').innerHTML=`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin:0 auto;min-width:${W}px;max-width:${Math.max(W,900)}px" role="img" aria-label="Total y activas por fecha de implementación con % de cumplimiento">
     <line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>${cols}${line}${tags}</svg></div>
     <div class="legend" style="justify-content:center"><span style="--c:${C1}">TOTAL</span><span style="--c:${C2}">ACTIVA</span><span style="--c:${CL}">% cumplimiento</span></div>`;
   const big=a.filter(d=>d.n>=10),worst=[...big].sort((p,q)=>p.pa-q.pa)[0],most=[...a].sort((p,q)=>q.n-p.n)[0];
-  $('#trendNote').textContent='Agrupado por fecha de implementación de cada promoción (pasa el cursor por una barra para ver sus fechas de fin). '+(most?`Fecha con más promociones: ${dmy(most.ini)} (${most.n}). `:'')+(worst&&worst.pa<1?`Fecha más baja con 10 o más promociones: ${dmy(worst.ini)} con ${fp(worst.pa)}.`:'');
+  $('#trendNote').textContent='Agrupado por fecha de implementación de cada promoción (pasa el cursor por una barra para ver sus fechas de fin). '+(most?`Fecha con más promociones: ${dMes(most.ini)} (${most.n}). `:'')+(worst&&worst.pa<1?`Fecha más baja con 10 o más promociones: ${dMes(worst.ini)} con ${fp(worst.pa)}.`:'');
 }
 function heat(E){
   const fm=[...new Set(E.map(e=>e.fmt))].sort(),ct=[...new Set(E.map(e=>e.cat))].sort();
@@ -1054,7 +1088,7 @@ const mesLabel=k=>{const p=String(k||'').split('-');return p.map((w,i)=>i===0?w.
 async function netLoadMeses(){try{const r=await apiFetch('/api/meses',{cache:'no-store'});const j=await r.json();MESLIST=j.meses||{};LEGACY=!!j.legacy}catch(e){MESLIST={}}}
 function mesKeys(){return Object.keys(MESLIST).sort((a,b)=>mesOrd(b)-mesOrd(a))}
 function fillMes(){
-  const ks=mesKeys();$('#mesBox').hidden=!NET.on||!ks.length;
+  let ks=mesKeys();if(!ks.length&&DATA&&DATA.base&&DATA.base.length){try{ks=[mesKey()]}catch(e){}}$('#mesBox').hidden=!ks.length;
   $('#fMes').innerHTML=ks.map(k=>`<option value="${esc(k)}"${k===CURMES?' selected':''}>${esc(mesLabel(k))}</option>`).join('');
   $('#mesDelBox').hidden=!(CAP.owner&&ks.length);
 }
@@ -1314,7 +1348,7 @@ function renderChrome(){
   $('#draftBar').hidden=!showDraft;
   if(showDraft){$('#draftTxt').textContent=CAP.art?`Estás viendo ${RAW.meta.sheet||'un mes'} cargado solo en tu navegador. Los supervisores todavía no lo ven.`:'Estás viendo datos cargados en este navegador.';$('#bPublish').hidden=!CAP.art}
 }
-function renderAll(){
+function renderAll(){if($('#mesBox').hidden&&DATA)fillMes();
   if(!DATA){$('#emptyState').hidden=false;$('#emptyTxt').textContent=CAP.owner?'Todavía no hay datos cargados. Sube la base cruda y el ingreso de merch para empezar.':'Todavía no hay datos del mes. La coordinación los cargará pronto.';
     ['vInforme','vValid','vRecep'].forEach(id=>$('#'+id).hidden=true);$('#loaderWrap').hidden=!CAP.owner;return}
   $('#emptyState').hidden=true;renderChrome();if(MODE==='informe')render();else if(MODE==='valid')renderValid();else renderRecep()}
@@ -1322,12 +1356,26 @@ function setMode(m){MODE=m;try{localStorage.setItem('mandato_mode',m)}catch(e){}
 
 /* ---------- eventos ---------- */
 bindDrop($('#dBase'),$('#fBase'),loadBase);bindDrop($('#dAns'),$('#fAns'),loadAns);
-$('#bClearF').addEventListener('click',()=>{FIL.forEach(i=>{const el=$('#'+i);if(el)el.value=''});$('#fOmit').checked=false;VIEW.sort=null;VIEW.drill=null;VIEW.obsSel=null;render()});
+$('#bClearF').addEventListener('click',()=>{FIL.forEach(i=>{const el=$('#'+i);if(el)el.value=''});iniLabel();$('#fOmit').checked=false;VIEW.sort=null;VIEW.drill=null;VIEW.obsSel=null;render()});
 $('#bClearV').addEventListener('click',()=>{$('#vfEstado').value='all';$('#vfCamp').value='';$('#vq').value='';STICKY.clear&&STICKY.clear();renderValid()});
+// Filtro de fecha de implementación tipo Excel: año › mes › día con casillas
+$('#fIniBtn').addEventListener('click',e=>{e.stopPropagation();const p=$('#fIniPop');if(!p.hidden){p.hidden=true;$('#fIniBtn').setAttribute('aria-expanded','false');return}
+  const cur=$('#fIni').value;INISEL=new Set(cur?cur.split(','):INIDATES);INIOPEN=INIOPEN||new Set(INIDATES.map(d=>d.slice(0,4)).concat(INIDATES.map(d=>d.slice(0,7))));iniTree();p.hidden=false;$('#fIniBtn').setAttribute('aria-expanded','true')});
+$('#fIniPop').addEventListener('click',e=>{e.stopPropagation();const x=e.target.closest('[data-ex]');if(x){const k=x.dataset.ex;INIOPEN.has(k)?INIOPEN.delete(k):INIOPEN.add(k);iniTree()}});
+$('#fIniPop').addEventListener('change',e=>{const c=e.target.closest('input[data-k]');if(!c)return;const k=c.dataset.k;const ds=k==='*'?INIDATES:INIDATES.filter(d=>d.startsWith(k));ds.forEach(d=>c.checked?INISEL.add(d):INISEL.delete(d));iniTree()});
+$('#fIniOk').addEventListener('click',()=>{if(!INISEL.size){alertIni();return}const h=$('#fIni');h.value=INISEL.size===INIDATES.length?'':[...INISEL].sort().join(',');$('#fIniPop').hidden=true;iniLabel();h.dispatchEvent(new Event('change'))});
+$('#fIniCancel').addEventListener('click',()=>{$('#fIniPop').hidden=true});
+document.addEventListener('click',()=>{const p=$('#fIniPop');if(p&&!p.hidden)p.hidden=true});
 [...FIL,'fVig','fFinal','fOmit'].forEach(i=>$('#'+i).addEventListener('change',()=>{VIEW.sort=null;render()}));
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;VIEW.tab=b.dataset.t;VIEW.sort=null;$('#q').value='';render()});
-$('#cTrend').addEventListener('mousemove',e=>{const g=e.target.closest('g[data-ti]'),t=$('#trTip');if(!g){t.hidden=true;return}const d=TRD[+g.dataset.ti];if(!d)return;if(t.dataset.i!==g.dataset.ti){t.innerHTML=trTipHtml(d);t.dataset.i=g.dataset.ti}t.hidden=false;placeTip(t,e)});
-$('#cTrend').addEventListener('mouseleave',()=>{$('#trTip').hidden=true;$('#trTip').dataset.i=''});
+function unpinTip(){const t=$('#trTip');TIPPIN=false;t.classList.remove('pin');t.hidden=true;t.dataset.i=''}
+$('#cTrend').addEventListener('click',e=>{const g=e.target.closest('g[data-ti]');if(!g)return;const d=TRD[+g.dataset.ti];if(!d)return;const t=$('#trTip');
+  TIPPIN=true;t.classList.add('pin');t.innerHTML=trTipHtml(d,true);t.dataset.i='p'+g.dataset.ti;t.hidden=false;t.scrollTop=0;placeTip(t,e);e.stopPropagation()});
+$('#trTip').addEventListener('click',e=>{if(e.target.closest('[data-tipx]'))unpinTip();e.stopPropagation()});
+document.addEventListener('click',()=>{if(TIPPIN)unpinTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TIPPIN)unpinTip()});
+$('#cTrend').addEventListener('mousemove',e=>{if(TIPPIN)return;const g=e.target.closest('g[data-ti]'),t=$('#trTip');if(!g){t.hidden=true;return}const d=TRD[+g.dataset.ti];if(!d)return;if(t.dataset.i!==g.dataset.ti){t.innerHTML=trTipHtml(d);t.dataset.i=g.dataset.ti}t.hidden=false;placeTip(t,e)});
+$('#cTrend').addEventListener('mouseleave',()=>{if(TIPPIN)return;$('#trTip').hidden=true;$('#trTip').dataset.i=''});
 $('#cCad').addEventListener('click',e=>{const b=e.target.closest('[data-cad]');if(!b)return;const sel=$('#fCad');if(!sel)return;sel.value=sel.value===b.dataset.cad?'':b.dataset.cad;sel.dispatchEvent(new Event('change',{bubbles:true}));render()});
 $('#tDet').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;VIEW.sort={k,d:VIEW.sort?.k===k?-VIEW.sort.d:-1};table(TBL.cols,TBL.rows,$('#detNote').textContent.split(' · ')[0])});
 $('#cObs').addEventListener('click',e=>{const b=e.target.closest('[data-oc]');if(!b)return;VIEW.obsSel=VIEW.obsSel===b.dataset.oc?null:b.dataset.oc;render();if(VIEW.obsSel)$('#obsDetSec').scrollIntoView({behavior:'smooth',block:'start'})});
